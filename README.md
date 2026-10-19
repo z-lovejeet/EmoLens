@@ -516,16 +516,6 @@ EmoLens is grounded in peer-reviewed clinical research:
 
 ---
 
-## Hackathon
-
-**EmoLens** is built for **IncludAI — The Neurodiversity Hackathon 2026**, Track 2: AI for Connection & Wellbeing.
-
-Every design decision, from the body-first interaction model to the sensory-safe animations, was made with neurodivergent users at the center — not as an afterthought, but as the foundation.
-
-> *"Every person deserves to understand their own inner world. EmoLens gives neurodivergent youth a language for what they already feel — built from their own body's signals, not borrowed from someone else's vocabulary."*
-
----
-
 ## License
 
 **Copyright © 2026 Lovejeet Singh. All Rights Reserved.**
