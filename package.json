@@ -6,6 +6,7 @@
     "dev": "NODE_OPTIONS='--max-http-header-size=65536' next dev",
     "build": "next build",
     "start": "next start",
+    "test": "node --test \"tests/**/*.test.mjs\"",
     "lint": "eslint"
   },
   "dependencies": {

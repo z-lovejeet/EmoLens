@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
+import { CRISIS_MESSAGE } from '@/lib/ai/crisis';
 import { emotionGraph } from '@/lib/ai/graph';
+import { detectCrisis } from '@/lib/ai/nodes/parseBody';
 import { checkRateLimit, getClientIdentifier } from '@/lib/ai/rateLimit';
 import type { BodyZoneInput, DictionaryEntry } from '@/lib/ai/state';
 
@@ -12,15 +14,6 @@ interface CheckinRequest {
 
 export async function POST(request: Request) {
   try {
-    // Rate limiting
-    const clientId = getClientIdentifier(request);
-    if (!checkRateLimit(clientId, 'checkin')) {
-      return NextResponse.json(
-        { error: 'Too many requests. Please wait a moment before trying again.' },
-        { status: 429 }
-      );
-    }
-
     const body: CheckinRequest = await request.json();
 
     // Validate required fields
@@ -34,6 +27,25 @@ export async function POST(request: Request) {
     // Generate thread ID if not provided
     const threadId = body.threadId || crypto.randomUUID();
 
+    // Someone in danger always gets crisis lines, so this comes before the rate limit.
+    // A whole school can share one address and use the limit up.
+    if (detectCrisis(body.bodyData, body.context ?? null)) {
+      return NextResponse.json({
+        crisis: true,
+        validationMessage: CRISIS_MESSAGE,
+        threadId,
+      });
+    }
+
+    // Rate limiting
+    const clientId = getClientIdentifier(request);
+    if (!checkRateLimit(clientId, 'checkin')) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please wait a moment before trying again.' },
+        { status: 429 }
+      );
+    }
+
     // Invoke the graph (Phase 1: parseBody -> mapEmotion -> END)
     const result = await emotionGraph.invoke(
       {
@@ -46,15 +58,6 @@ export async function POST(request: Request) {
         configurable: { thread_id: threadId },
       }
     );
-
-    // Crisis detected — return immediately with crisis message
-    if (result.crisisDetected) {
-      return NextResponse.json({
-        crisis: true,
-        validationMessage: result.validationMessage,
-        threadId,
-      });
-    }
 
     // Error state
     if (result.error) {
