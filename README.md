@@ -15,7 +15,7 @@
 <p align="center">
   <a href="#-the-problem"><img src="https://img.shields.io/badge/Track_2-AI_for_Connection_%26_Wellbeing-8ecae6?style=for-the-badge&labelColor=1a1b2e" alt="Track 2 — AI for Connection & Wellbeing" /></a>
   <a href="#-tech-stack"><img src="https://img.shields.io/badge/Next.js_16-black?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js 16" /></a>
-  <a href="#-ai-architecture"><img src="https://img.shields.io/badge/Gemini_3.6_Flash-4285F4?style=for-the-badge&logo=google&logoColor=white" alt="Gemini 3.6 Flash" /></a>
+  <a href="#-ai-architecture"><img src="https://img.shields.io/badge/GPT--OSS_120B_on_Groq-F55036?style=for-the-badge" alt="GPT-OSS 120B on Groq" /></a>
   <a href="#-ai-architecture"><img src="https://img.shields.io/badge/LangGraph_JS-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white" alt="LangGraph JS" /></a>
   <a href="#-3d-body-mapping"><img src="https://img.shields.io/badge/Three.js-1B2CB8?style=for-the-badge&logo=three.js&logoColor=white" alt="Three.js" /></a>
   <a href="#-data--privacy"><img src="https://img.shields.io/badge/Saved_words-On_device-10163F?style=for-the-badge" alt="Saved words stay on the device" /></a>
@@ -104,7 +104,7 @@ EmoLens follows a clinically-informed, four-step flow that translates physical s
 
 ### AI-Powered Emotion Translation
 - **LangGraph JS** stateful directed graph — not a simple chain, but a multi-node workflow with branching logic
-- **Dual LLM architecture**: Gemini 3.6 Flash (primary reasoning) + Groq Llama 3.3 70B (parallel fallback)
+- **Dual LLM architecture**: GPT-OSS 120B answers first, GPT-OSS 20B steps in if it can't, both on Groq
 - Human-in-the-loop: users confirm or reject suggestions with up to 2 remapping cycles
 - Crisis detection: monitors for distress signals and routes to 988 Suicide & Crisis Lifeline
 - Never diagnoses — always uses language like *"This might be..."*
@@ -157,8 +157,8 @@ EmoLens follows a clinically-informed, four-step flow that translates physical s
 | Technology | Purpose |
 |:---|:---|
 | **LangGraph JS** | Stateful directed graph for multi-step AI workflows |
-| **Gemini 3.6 Flash** | Primary LLM for body-to-emotion reasoning |
-| **Groq Llama 3.3 70B** | Parallel/fallback LLM for coping and card generation |
+| **GPT-OSS 120B** (Groq) | Primary LLM for words, coping strategies and cards |
+| **GPT-OSS 20B** (Groq) | Backup LLM with its own rate limit |
 | **Zod** | Runtime schema validation for AI outputs |
 
 ### Data
@@ -192,8 +192,8 @@ EmoLens uses a **LangGraph JS StateGraph** — a directed graph with persistent 
                     └──────┬───────┘
                            │
                   ┌────────▼────────┐
-                  │  mapEmotion     │ ← Gemini 3.6 Flash (primary)
-                  │                 │   Groq Llama 3.3 70B (fallback)
+                  │  mapEmotion     │ ← GPT-OSS 120B (primary)
+                  │                 │   GPT-OSS 20B (backup)
                   └────────┬────────┘
                            │
               ┌────────────▼────────────┐
@@ -215,7 +215,7 @@ EmoLens uses a **LangGraph JS StateGraph** — a directed graph with persistent 
            │                               │
            │  ┌─────────────────────────┐  │
            │  │  updateDictionary       │  │ ← Deterministic pattern merge
-           │  │  suggestCoping          │  │ ← Groq Llama 3.3 70B
+           │  │  suggestCoping          │  │ ← Same two models
            │  │  generateCard           │  │ ← Communication card output
            │  └─────────────────────────┘  │
            └───────────────┬───────────────┘
@@ -230,8 +230,12 @@ EmoLens uses a **LangGraph JS StateGraph** — a directed graph with persistent 
 
 | Model | Role | Why |
 |:---|:---|:---|
-| **Gemini 3.6 Flash** | Primary emotion mapping | Superior pattern recognition for complex body-sensation-to-emotion reasoning |
-| **Groq Llama 3.3 70B** | Coping, cards, fallback | Ultra-fast inference for parallel tasks; automatic failover if Gemini is unavailable |
+| **GPT-OSS 120B** | Asked first, for words, coping strategies and cards | Clear, specific answers in 1–2 seconds |
+| **GPT-OSS 20B** | Asked if the first gives no usable answer within 5 seconds | Has its own rate limit, so one model running out doesn't stop the other |
+
+If neither gives an answer the app can use, people get a built-in list, and the app says so. Every failure is logged as `[ai]`, without anything the person shared.
+
+Both run on [Groq](https://groq.com), which doesn't train on what is sent and by default doesn't keep it. Gemini isn't used, because [its terms](https://ai.google.dev/gemini-api/terms) rule out apps for people under 18.
 
 ### Safety Guardrails
 
@@ -243,7 +247,7 @@ EmoLens uses a **LangGraph JS StateGraph** — a directed graph with persistent 
 
 ### Cost
 
-The entire AI pipeline runs within **free tiers** of both Gemini and Groq APIs — **$0.00 infrastructure cost** for the hackathon.
+The AI runs on Groq's **free plan**: 100 requests a day for each model. A full check-in takes three requests, so that covers about 65 check-ins a day. After that, people get the built-in list until the limit resets.
 
 ---
 
@@ -293,7 +297,7 @@ There is no account and no backup. Clearing the browser deletes everything, and 
 
 ### What Leaves the Device
 
-A check-in sends the marked body areas, the sensations, the optional note and the saved words to EmoLens's server. The server passes the areas, sensations and saved words to the AI services (Gemini and Groq) and checks the note for signs of danger. EmoLens has no database on a server.
+A check-in sends the marked body areas, the sensations, the optional note and the saved words to EmoLens's server. The server passes the areas, sensations and saved words to the AI service (Groq) and checks the note for signs of danger. EmoLens has no database on a server.
 
 ---
 
@@ -360,7 +364,6 @@ emolens/
 
 - **Node.js** 18+
 - **npm** 9+
-- A [Google AI Studio](https://aistudio.google.com) API key (free tier)
 - A [Groq](https://console.groq.com) API key (free tier)
 
 ### 1. Clone & Install
@@ -377,7 +380,6 @@ Create a `.env.local` file in the project root:
 
 ```env
 # AI Models
-GOOGLE_GENAI_API_KEY=your_gemini_api_key
 GROQ_API_KEY=your_groq_api_key
 ```
 
@@ -440,8 +442,8 @@ EmoLens is built with a 4-layer fallback architecture to ensure it **never leave
 
 | Layer | Condition | Fallback |
 |:---|:---|:---|
-| **LLM Primary** | Gemini 3.6 Flash available | Full AI emotion mapping |
-| **LLM Fallback** | Gemini unavailable | Auto-switch to Groq Llama 3.3 70B |
+| **LLM Primary** | GPT-OSS 120B available | Full AI emotion mapping |
+| **LLM Fallback** | No usable answer within 5 seconds | Auto-switch to GPT-OSS 20B |
 | **Static Fallback** | Both LLMs fail | Pre-mapped sensation → emotion JSON lookup table |
 | **3D Fallback** | WebGL crashes or unsupported | The full list of body areas, which works on its own |
 

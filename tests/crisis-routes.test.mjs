@@ -5,7 +5,7 @@ import { beforeEach, test } from 'node:test';
 import './support/load-app.mjs';
 
 // No AI in tests. Every call out is refused, so the routes use their built-in text.
-process.env.GOOGLE_GENAI_API_KEY = process.env.GROQ_API_KEY = 'not-a-real-key';
+process.env.GROQ_API_KEY = 'not-a-real-key';
 let aiCalls = 0;
 globalThis.fetch = async () => {
   aiCalls += 1;

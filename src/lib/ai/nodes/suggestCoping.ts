@@ -1,6 +1,5 @@
-import { SystemMessage, HumanMessage } from '@langchain/core/messages';
-import { copingPrimaryLLM, fastLLM } from '../llm';
-import { copingOutputSchema, parseLLMJson } from '../validation';
+import { askAI } from '../llm';
+import { copingOutputSchema } from '../validation';
 import { getStaticCopingStrategies } from '../fallback';
 import { COPING_SYSTEM_PROMPT, buildCopingPrompt } from '@/lib/prompts/copingSuggestion';
 import type { BodyZoneInput, DictionaryEntry } from '../state';
@@ -22,8 +21,7 @@ function getDictionaryContext(
 
 /**
  * Node 4: suggestCoping
- * Generates 3-5 personalized coping strategies.
- * Uses parallel LLM calls (Gemini primary, Groq fallback).
+ * Generates 3-5 personalized coping strategies, or standard ones if no AI model answers.
  */
 export async function suggestCopingNode(state: {
   selectedEmotion: string | null;
@@ -39,41 +37,7 @@ export async function suggestCopingNode(state: {
 
   const dictionaryContext = getDictionaryContext(userDictionary, selectedEmotion);
   const prompt = buildCopingPrompt(selectedEmotion, bodyData, sensoryPreferences, dictionaryContext);
+  const answer = await askAI(copingOutputSchema, COPING_SYSTEM_PROMPT, prompt);
 
-  const messages = [
-    new SystemMessage(COPING_SYSTEM_PROMPT),
-    new HumanMessage(prompt),
-  ];
-
-  // Parallel LLM calls — take the first successful one
-  const [geminiResult, groqResult] = await Promise.allSettled([
-    copingPrimaryLLM.invoke(messages),
-    fastLLM.invoke(messages),
-  ]);
-
-  const result =
-    geminiResult.status === 'fulfilled'
-      ? geminiResult.value
-      : groqResult.status === 'fulfilled'
-        ? groqResult.value
-        : null;
-
-  if (!result) {
-    return { copingStrategies: getStaticCopingStrategies(selectedEmotion) };
-  }
-
-  const content = typeof result.content === 'string' ? result.content : JSON.stringify(result.content);
-  const parsed = parseLLMJson<{ strategies: unknown[] }>(content);
-
-  if (!parsed) {
-    return { copingStrategies: getStaticCopingStrategies(selectedEmotion) };
-  }
-
-  const validated = copingOutputSchema.safeParse(parsed);
-
-  return {
-    copingStrategies: validated.success
-      ? validated.data.strategies
-      : getStaticCopingStrategies(selectedEmotion),
-  };
+  return { copingStrategies: answer?.strategies ?? getStaticCopingStrategies(selectedEmotion) };
 }

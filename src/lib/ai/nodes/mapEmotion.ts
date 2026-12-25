@@ -1,16 +1,15 @@
-import { SystemMessage, HumanMessage } from '@langchain/core/messages';
-import { primaryLLM, fastLLM } from '../llm';
-import { emotionOutputSchema, parseLLMJson, filterUnsafeContent } from '../validation';
+import { askAI } from '../llm';
+import { emotionOutputSchema, filterUnsafeContent } from '../validation';
 import { getStaticFallbackSuggestions } from '../fallback';
 import { SYSTEM_PROMPT } from '@/lib/prompts/system';
 import { buildInitialMappingPrompt } from '@/lib/prompts/emotionMapping';
 import { buildRemappingPrompt } from '@/lib/prompts/remapping';
-import type { DictionaryEntry, EmotionSuggestion } from '../state';
+import type { DictionaryEntry } from '../state';
 
 /**
  * Node 2: mapEmotion
- * Maps body sensations to 2-4 emotion suggestions using dual LLM strategy.
- * Primary: Gemini | Fallback: Groq | Last resort: static data
+ * Maps body sensations to 2-4 emotion suggestions.
+ * If no AI model gives a usable answer, people get the standard list and are told so.
  */
 export async function mapEmotionNode(state: {
   parsedInput: string | null;
@@ -36,41 +35,9 @@ export async function mapEmotionNode(state: {
       ? buildInitialMappingPrompt(parsedInput, userDictionary)
       : buildRemappingPrompt(parsedInput, userDictionary, previousSuggestions, rejectionContext);
 
-  let resultContent: string;
-  let usedFallback = false;
+  const answer = await askAI(emotionOutputSchema, SYSTEM_PROMPT, prompt);
 
-  try {
-    // Primary: Gemini
-    const result = await primaryLLM.invoke([
-      new SystemMessage(SYSTEM_PROMPT),
-      new HumanMessage(prompt),
-    ]);
-    resultContent = typeof result.content === 'string' ? result.content : JSON.stringify(result.content);
-  } catch {
-    try {
-      // Fallback: Groq
-      const result = await fastLLM.invoke([
-        new SystemMessage(SYSTEM_PROMPT),
-        new HumanMessage(prompt),
-      ]);
-      resultContent = typeof result.content === 'string' ? result.content : JSON.stringify(result.content);
-      usedFallback = true;
-    } catch {
-      // Last resort: static fallback
-      return {
-        emotionSuggestions: getStaticFallbackSuggestions(parsedInput),
-        validationMessage:
-          'Your body is sending clear signals. Here are some possibilities based on what you described.',
-        mappingAttempt: mappingAttempt + 1,
-        usedFallback: true,
-      };
-    }
-  }
-
-  // Parse and validate JSON output
-  const parsed = parseLLMJson<{ validation: string; suggestions: EmotionSuggestion[] }>(resultContent);
-
-  if (!parsed) {
+  if (!answer) {
     return {
       emotionSuggestions: getStaticFallbackSuggestions(parsedInput),
       validationMessage:
@@ -79,26 +46,12 @@ export async function mapEmotionNode(state: {
       usedFallback: true,
     };
   }
-
-  const validated = emotionOutputSchema.safeParse(parsed);
-
-  if (!validated.success) {
-    return {
-      emotionSuggestions: getStaticFallbackSuggestions(parsedInput),
-      validationMessage:
-        'Your body is sending clear signals. Here are some possibilities based on what you described.',
-      mappingAttempt: mappingAttempt + 1,
-      usedFallback: true,
-    };
-  }
-
-  const newSuggestionNames = validated.data.suggestions.map((s) => s.emotion);
 
   return {
-    emotionSuggestions: validated.data.suggestions,
-    validationMessage: filterUnsafeContent(validated.data.validation),
+    emotionSuggestions: answer.suggestions,
+    validationMessage: filterUnsafeContent(answer.validation),
     mappingAttempt: mappingAttempt + 1,
-    previousSuggestions: newSuggestionNames,
-    usedFallback,
+    previousSuggestions: answer.suggestions.map((s) => s.emotion),
+    usedFallback: false,
   };
 }
