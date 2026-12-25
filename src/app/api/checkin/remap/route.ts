@@ -10,15 +10,6 @@ interface RemapRequest {
 
 export async function POST(request: Request) {
   try {
-    // Rate limiting
-    const clientId = getClientIdentifier(request);
-    if (!checkRateLimit(clientId, 'remap')) {
-      return NextResponse.json(
-        { error: 'Too many requests. Please wait a moment before trying again.' },
-        { status: 429 }
-      );
-    }
-
     const body: RemapRequest = await request.json();
 
     // Validate required fields
@@ -29,14 +20,23 @@ export async function POST(request: Request) {
       );
     }
 
-    // The reason is the person's own words, so check them before any AI does.
-    // Same reply as a crisis on the first check-in.
+    // The reason is the person's own words, so check them before any AI does, and
+    // before the rate limit. Same reply as a crisis on the first check-in.
     if (mentionsCrisis(body.rejectionReason)) {
       return NextResponse.json({
         crisis: true,
         validationMessage: CRISIS_MESSAGE,
         threadId: body.threadId,
       });
+    }
+
+    // Rate limiting
+    const clientId = getClientIdentifier(request);
+    if (!checkRateLimit(clientId, 'remap')) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please wait a moment before trying again.' },
+        { status: 429 }
+      );
     }
 
     // Re-invoke the graph with rejection context

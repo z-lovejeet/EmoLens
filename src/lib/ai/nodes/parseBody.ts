@@ -5,13 +5,13 @@ import type { BodyZoneInput } from '../state';
  * Deterministic crisis detection — no LLM needed.
  * Checks everything the person typed for crisis phrases, and body data for extreme distress patterns.
  */
-function detectCrisis(
+export function detectCrisis(
   bodyData: BodyZoneInput[],
   context: string | null
 ): boolean {
   // A sensation can be the person's own word too, so check those with the note
   const sensationWords = bodyData.flatMap((zone) => zone.sensations.map((s) => s.type));
-  if ([context, ...sensationWords].some((typed) => mentionsCrisis(typed))) {
+  if (mentionsCrisis([context, ...sensationWords].join('\n'))) {
     return true;
   }
 

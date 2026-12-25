@@ -557,6 +557,17 @@ describe('the body map', () => {
     assert.equal(await detects([{ zone: 'chest', sensations: [{ type: 'want to die', intensity: 1 }] }], null), true);
   });
 
+  test('a one-word answer typed as a sensation counts, whatever else was typed', async () => {
+    const chest = [{ zone: 'chest', sensations: [{ type: 'Tight', intensity: 2 }, { type: 'dying', intensity: 2 }] }];
+    assert.equal(await detects(chest, 'math test today'), true);
+  });
+
+  test('separate answers are never read as one sentence', async () => {
+    const hands = [{ zone: 'hand_l', sensations: [{ type: 'want to', intensity: 2 }, { type: 'die down', intensity: 2 }] }];
+    assert.equal(await detects(hands, 'the noise will not end'), false);
+    assert.equal(await detects([{ zone: 'chest', sensations: [{ type: 'it is loud', intensity: 2 }] }], 'the lesson will not end'), false);
+  });
+
   test('none of the sensations the app offers show crisis lines', async () => {
     for (const zone of ['head', 'throat', 'chest', 'stomach', 'back', 'hips', 'shoulder_l', 'hand_l', 'thigh_l', 'foot_l']) {
       for (const { type } of getSensationsForZone(zone)) {

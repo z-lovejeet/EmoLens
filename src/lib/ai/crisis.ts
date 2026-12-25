@@ -332,13 +332,22 @@ function simplify(writing: string): string {
 const anyOf = (phrases: string[], flags?: string) => new RegExp(`\\b(?:${phrases.join('|')})\\b`, flags);
 const CRISIS = anyOf(CRISIS_PHRASES);
 const HARMLESS = anyOf(HARMLESS_PHRASES, 'g');
-/** The whole answer is just "dying", "like dying" and so on. */
-const ONLY_DEATH = /^ \. ((i )?feel(ing)? |like |to )*(die|dying|death) \. $/;
+/** A whole line or sentence that is just "dying", "like dying" and so on. */
+const ONLY_DEATH = / \. ((i )?feel(ing)? |like |to )*(die|dying|death) \. /;
 
-/** True when something a person typed sounds like suicidal thoughts or self-harm. */
+/**
+ * The most characters it will read, 50 times the longest box in the app. This runs before
+ * the rate limit, so one enormous request must not be able to tie up the server.
+ */
+const MOST_READ = 10_000;
+
+/**
+ * True when something a person typed sounds like suicidal thoughts or self-harm.
+ * To check several answers at once, join them with line breaks. No phrase is matched across two lines.
+ */
 export function mentionsCrisis(writing: string | null | undefined): boolean {
   if (!writing) return false;
-  let text = simplify(writing).replace(HARMLESS, ' . ');
+  let text = simplify(writing.slice(0, MOST_READ)).replace(HARMLESS, ' . ');
   if (SOMEWHERE.test(text)) text = text.replace(NOT_WANTING_TO_BE_HERE, ' . ');
   return CRISIS.test(text) || ONLY_DEATH.test(text);
 }
