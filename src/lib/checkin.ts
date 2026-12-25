@@ -78,11 +78,9 @@ export async function chooseWord(emotion: string, signal?: AbortSignal) {
 
 /** Turns "Step 1: ... Step 2: ..." or numbered lines into a list. */
 export function stepsOf(instructions: string): string[] {
-  const parts = instructions
-    .split(/(?:^|\s)(?:step\s*)?\d+\s*[:.)-]\s+/i)
-    .map((part) => part.trim())
-    .filter(Boolean);
-  if (parts.length > 1) return parts;
-  const lines = instructions.split(/\n+/).map((line) => line.trim()).filter(Boolean);
-  return lines.length > 1 ? lines : [parts[0] ?? instructions.trim()];
+  // A number can also end a sentence ("for a count of 4."), so split only where a step really starts.
+  const start = /\bstep\s*\d/i.test(instructions) ? /\bstep\s*\d+\s*[:.)-]?\s*/i : /(?:^|(?<=[.!?])\s+|\n\s*)\d+\s*[:.)-]\s+/;
+  const tidy = (parts: string[]) => parts.map((part) => part.trim()).filter(Boolean);
+  const steps = tidy(instructions.split(start));
+  return steps.length > 1 ? steps : tidy(instructions.split(/\n+/));
 }
