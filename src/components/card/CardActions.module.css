@@ -1,0 +1,29 @@
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+.held {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  background: #eef3df;
+}
+.close {
+  position: fixed;
+  top: 1rem;
+  left: 1.25rem;
+  z-index: 2;
+  min-height: 2.75rem;
+  padding: 0.4rem 1.2rem;
+  border-radius: 11px;
+  background: #eef3df;
+  color: #16208f;
+  font-weight: 640;
+}
+@media (max-width: 47.99rem) {
+  .actions > * { width: 100%; }
+}

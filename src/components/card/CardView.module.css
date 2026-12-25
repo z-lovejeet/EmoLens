@@ -1,0 +1,31 @@
+.blank { min-height: 100svh; }
+.missing { display: grid; align-content: center; justify-items: start; gap: 1.25rem; max-width: 44rem; min-height: 100svh; padding: var(--head) var(--gutter); }
+.missing h1 { font-size: var(--t-big); }
+.missing p { font-size: var(--t-lead); }
+
+/* The card owns this whole page, so the site header steps out of the way. */
+:global(body):has(.page) > header { display: none; }
+.page { position: relative; z-index: 2; background: #eef3df; }
+.bar {
+  position: fixed;
+  right: clamp(1rem, 3vw, 2.5rem);
+  bottom: clamp(1rem, 3vw, 2rem);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #16208f;
+  --ink: #16208f;
+  --fill: #1c2ac4;
+  --on-fill: #f2f6e6;
+}
+.bar > div { margin: 0; }
+/* It is already being held up here. */
+.bar > div > :first-child { display: none; }
+.back { min-height: 3.5rem; padding-inline: 1.1rem; font-weight: 640; }
+@media (max-width: 59.99rem) {
+  .page { padding-bottom: 6.5rem; }
+  .bar { right: 0; bottom: 0; left: 0; justify-content: space-between; padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom)); background: #eef3df; }
+  .bar > div { flex-wrap: nowrap; }
+  .bar > div > * { width: auto; padding-inline: 1.1rem; }
+}

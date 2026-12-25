@@ -1,0 +1,40 @@
+.chosen, .help { position: relative; z-index: 2; max-width: min(56vw, 58rem); margin-left: var(--gutter); }
+.chosen { padding-top: calc(var(--head) + clamp(1.5rem, 9svh, 7rem)); }
+.chosen > :first-child { margin-bottom: 0.7rem; font-size: var(--t-lead); font-weight: 560; }
+.word {
+  font-size: clamp(3rem, calc(88vw / var(--n)), 11rem);
+  font-stretch: 90%;
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.lead { font-size: var(--t-lead); line-height: 1.42; margin-top: 1rem; max-width: 34rem; }
+.heading { font-size: var(--t-big); }
+
+.help { padding-block: clamp(3.5rem, 12svh, 8rem) clamp(4rem, 10vw, 8rem); }
+.help ul { margin-top: 1.5rem; }
+
+.show {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(18rem, 25rem) minmax(0, 32rem);
+  justify-content: center;
+  align-items: center;
+  gap: clamp(3rem, 9vw, 9rem);
+  padding: 9rem var(--gutter) 7rem;
+  overflow: clip;
+  background: var(--sink);
+}
+.keep { position: relative; z-index: 3; margin-top: -1px; padding: clamp(4.5rem, 10vw, 9rem) var(--gutter); background: var(--ground); }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+
+@media (max-width: 47.99rem) {
+  .chosen, .help { max-width: none; margin: 0; padding-inline: var(--gutter); }
+  .chosen { padding-top: calc(var(--head) + 1rem); }
+  .word { font-size: clamp(2.8rem, calc(150vw / var(--n)), 6.5rem); }
+  .help { padding-block: 3rem 4rem; }
+  .show { grid-template-columns: minmax(0, 23rem); gap: 2.5rem; padding-block: 6.5rem 4rem; }
+  .actions > * { width: 100%; }
+}

@@ -1,411 +1,260 @@
-/* ═══════════════════════════════════════════════════════
-   EmoLens — Global Styles & Design System
-   Reference: 06_design_system.md
-   ═══════════════════════════════════════════════════════ */
+/* EmoLens
+   Two inks: ultramarine and celadon. Day prints blue on green, night swaps them.
+   Any other colour on screen is a sensation, and sensations only appear on blue. */
 
-/* ── Layer 1: Primitives ── */
+@property --ground { syntax: '<color>'; inherits: true; initial-value: #cfd8bd; }
+@property --lift { syntax: '<color>'; inherits: true; initial-value: #dee5cf; }
+@property --sink { syntax: '<color>'; inherits: true; initial-value: #bfcaaa; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: #a5b28e; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #16208f; }
+@property --soft { syntax: '<color>'; inherits: true; initial-value: #37418c; }
+@property --fill { syntax: '<color>'; inherits: true; initial-value: #1c2ac4; }
+@property --on-fill { syntax: '<color>'; inherits: true; initial-value: #f2f6e6; }
+@property --reach { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
 :root {
-  /* Stone (neutral warm grays) */
-  --color-stone-50:  #faf8f5;
-  --color-stone-100: #f5f0eb;
-  --color-stone-200: #e8e0d8;
-  --color-stone-300: #d4ccc4;
-  --color-stone-400: #b8ada2;
-  --color-stone-500: #9c9088;
-  --color-stone-600: #7a706a;
-  --color-stone-700: #5c5550;
-  --color-stone-800: #3d3835;
-  --color-stone-900: #1e1c1a;
-  --color-stone-950: #0f0e0d;
+  color-scheme: light;
+  --ground: #cfd8bd;
+  --lift: #dee5cf;
+  --sink: #bfcaaa;
+  --line: #a5b28e;
+  --ink: #16208f;
+  --soft: #37418c;
+  --fill: #1c2ac4;
+  --on-fill: #f2f6e6;
 
-  /* Ink (text blacks — not pure #000) */
-  --color-ink-900: #141210;
-  --color-ink-800: #2a2622;
-  --color-ink-700: #3e3a36;
-  --color-ink-600: #5c5650;
-  --color-ink-500: #7a746e;
-  --color-ink-400: #9c968f;
-  --color-ink-300: #beb8b0;
-  --color-ink-200: #d8d2ca;
-  --color-ink-100: #ece8e2;
+  /* Outlines of things you can type in: at least 3:1 against the wall. */
+  --edge: color-mix(in oklab, var(--ink) 62%, var(--ground));
 
-  /* Teal (primary accent) */
-  --color-teal-50:  #eef8fc;
-  --color-teal-100: #d0eef7;
-  --color-teal-200: #a8dff0;
-  --color-teal-300: #8ecae6;
-  --color-teal-400: #5fb4d9;
-  --color-teal-500: #3a99c2;
-  --color-teal-600: #2a7a9e;
-  --color-teal-700: #1f5c78;
-  --color-teal-800: #163f53;
-  --color-teal-900: #0d2533;
+  /* Blocks that carry ring artwork are blue in either light. */
+  --pigment: #1b2cb8;
+  --on-pigment: #e9efda;
 
-  /* Intensity Colors (emotion glow) */
-  --color-intensity-1: #88d4ab;
-  --color-intensity-2: #8ecae6;
-  --color-intensity-3: #b8a9c9;
-  --color-intensity-4: #e6a97e;
-  --color-intensity-5: #d4807a;
+  --text: var(--font-text), 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --display: var(--font-display), 'Arial Black', system-ui, sans-serif;
 
-  /* Semantic Status */
-  --color-success: #88d4ab;
-  --color-warning: #e6a97e;
-  --color-error:   #d4807a;
-  --color-info:    #8ecae6;
+  --t-giant: clamp(4rem, min(13.4vw, 25svh), 14rem);
+  --t-huge: clamp(2.9rem, 7.6vw, 7rem);
+  --t-big: clamp(2.1rem, 4.4vw, 4rem);
+  --t-mid: clamp(1.45rem, 2.2vw, 2rem);
+  --t-lead: clamp(1.1875rem, 1.45vw, 1.4375rem);
+  --t-body: 1.0625rem;
+  --t-small: 0.9375rem;
 
-  /* ── Type Scale ── */
-  --text-xs:    0.75rem;
-  --text-sm:    0.875rem;
-  --text-base:  1rem;
-  --text-md:    1.125rem;
-  --text-lg:    1.25rem;
-  --text-xl:    1.5rem;
-  --text-2xl:   1.875rem;
-  --text-3xl:   2.25rem;
-  --text-4xl:   3rem;
-  --text-5xl:   3.75rem;
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --head: 5rem;
+  --foot: 0rem;
 
-  /* ── Line Heights ── */
-  --leading-tight:    1.2;
-  --leading-snug:     1.35;
-  --leading-normal:   1.5;
-  --leading-relaxed:  1.65;
+  --r-control: 14px;
+  --r-sheet: 28px;
 
-  /* ── Letter Spacing ── */
-  --tracking-tight:   -0.02em;
-  --tracking-normal:  0;
-  --tracking-wide:    0.02em;
-  --tracking-wider:   0.04em;
-
-  /* ── Spacing (8px base grid) ── */
-  --space-0:    0;
-  --space-0-5:  0.125rem;
-  --space-1:    0.25rem;
-  --space-1-5:  0.375rem;
-  --space-2:    0.5rem;
-  --space-3:    0.75rem;
-  --space-4:    1rem;
-  --space-5:    1.25rem;
-  --space-6:    1.5rem;
-  --space-8:    2rem;
-  --space-10:   2.5rem;
-  --space-12:   3rem;
-  --space-16:   4rem;
-  --space-20:   5rem;
-  --space-24:   6rem;
-
-  /* ── Border Radius ── */
-  --radius-sm:    6px;
-  --radius-md:    10px;
-  --radius-lg:    14px;
-  --radius-xl:    20px;
-  --radius-2xl:   28px;
-  --radius-full:  9999px;
-
-  /* ── Breakpoints ── */
-  --breakpoint-sm:  640px;
-  --breakpoint-md:  768px;
-  --breakpoint-lg:  1024px;
-  --breakpoint-xl:  1280px;
-
-  --max-width-content: 720px;
-  --max-width-wide:    1080px;
-
-  /* ── Z-Index ── */
-  --z-base:       0;
-  --z-elevated:   10;
-  --z-sticky:     20;
-  --z-dropdown:   30;
-  --z-overlay:    40;
-  --z-drawer:     50;
-  --z-modal:      60;
-  --z-toast:      70;
-  --z-tooltip:    80;
-  --z-crisis:     100;
-
-  /* ── Glass Backgrounds ── */
-  --bg-glass:          rgba(20, 20, 24, 0.72);
-  --bg-glass-elevated: rgba(20, 20, 24, 0.85);
+  --settle: cubic-bezier(0.22, 0.8, 0.2, 1);
+  --leave: cubic-bezier(0.5, 0, 0.9, 0.4);
 }
 
-/* ── Layer 2: Semantic Tokens — Light Mode ── */
-
-/* ── Layer 2: Semantic Tokens — Dark Mode ── */
-:root {
-  /* Surfaces */
-  --surface-base:       #0a0a0f;
-  --surface-primary:    #141418;
-  --surface-secondary:  #1c1c22;
-  --surface-tertiary:   #24242c;
-  --surface-elevated:   #1a1a20;
-  --surface-overlay:    rgba(20, 20, 24, 0.72);
-  --surface-inverse:    var(--color-stone-100);
-
-  /* Text */
-  --text-primary:     #e8e0d8;
-  --text-secondary:   #a09890;
-  --text-tertiary:    #706860;
-  --text-disabled:    #504840;
-  --text-inverse:     var(--color-ink-900);
-  --text-accent:      var(--color-teal-300);
-
-  /* Borders */
-  --border-default:   rgba(255, 255, 255, 0.08);
-  --border-subtle:    rgba(255, 255, 255, 0.04);
-  --border-strong:    rgba(255, 255, 255, 0.12);
-  --border-focus:     var(--color-teal-400);
-  --border-accent:    var(--color-teal-300);
-
-  /* Interactive */
-  --interactive-primary:       var(--color-teal-400);
-  --interactive-primary-hover: var(--color-teal-300);
-  --interactive-primary-active:var(--color-teal-200);
-  --interactive-secondary:     rgba(255, 255, 255, 0.06);
-  --interactive-secondary-hover: rgba(255, 255, 255, 0.10);
-
-  /* Shadows */
-  --shadow-xs:  0 1px 2px rgba(0, 0, 0, 0.2);
-  --shadow-sm:  0 2px 6px rgba(0, 0, 0, 0.3);
-  --shadow-md:  0 4px 16px rgba(0, 0, 0, 0.4);
-  --shadow-lg:  0 8px 32px rgba(0, 0, 0, 0.5);
-  --shadow-xl:  0 16px 64px rgba(0, 0, 0, 0.6);
+:root[data-light='night'] {
+  color-scheme: dark;
+  --ground: #10163f;
+  --lift: #1a2259;
+  --sink: #0b1031;
+  --line: #3a4585;
+  --ink: #e4ebd4;
+  --soft: #b4bfc4;
+  --fill: #dbe5c6;
+  --on-fill: #141c74;
+  --pigment: #2438cf;
 }
 
-/* ── System preference auto-detection ── */
-
-/* ═══════════════════════════════════════════════════════
-   CSS Reset & Base
-   ═══════════════════════════════════════════════════════ */
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+:root[data-contrast='more'] {
+  --soft: var(--ink);
+  --line: var(--ink);
 }
+:root[data-contrast='more']:not([data-light='night']) {
+  --ground: #e6ecd9;
+  --lift: #f6f9ee;
+  --ink: #090f5c;
+}
+:root[data-contrast='more'][data-light='night'] {
+  --ground: #070a24;
+  --lift: #10163f;
+  --ink: #ffffff;
+}
+
+:root[data-text='large'] { font-size: 112.5%; }
+:root[data-text='x-large'] { font-size: 125%; }
+
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+
+*, ::before, ::after { box-sizing: border-box; }
 
 html {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  scroll-behavior: smooth;
+  background: var(--ground);
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--line) transparent;
+}
+:root[data-ready] {
+  transition: --ground 0.7s ease, --lift 0.7s ease, --sink 0.7s ease, --line 0.7s ease,
+    --ink 0.7s ease, --soft 0.7s ease, --fill 0.7s ease, --on-fill 0.7s ease;
 }
 
 body {
-  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
-  font-size: var(--text-base);
-  line-height: var(--leading-normal);
-  color: var(--text-primary);
-  background-color: var(--surface-base);
-  min-height: 100dvh;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  margin: 0;
+  min-height: 100svh;
+  color: var(--ink);
+  font: 400 var(--t-body) / 1.5 var(--text);
+  text-wrap: pretty;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
+:root[data-letters='airy'] body { letter-spacing: 0.035em; word-spacing: 0.14em; line-height: 1.75; }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-outfit), system-ui, -apple-system, sans-serif;
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
-  color: var(--text-primary);
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote, fieldset { margin: 0; padding: 0; border: 0; }
+ul, ol { list-style: none; }
+img, svg, canvas { display: block; }
+button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+button:disabled { cursor: default; }
+a { color: inherit; }
+
+h1, h2, h3 {
+  font-family: var(--display);
+  font-weight: 660;
+  letter-spacing: -0.028em;
+  line-height: 0.95;
+  text-wrap: balance;
 }
-
-a {
-  color: var(--text-accent);
-  text-decoration: none;
-}
-
-a:hover {
-  text-decoration: none;
-}
-
-img, video, svg {
-  display: block;
-  max-width: 100%;
-}
-
-button {
-  font: inherit;
-  cursor: pointer;
-  border: none;
-  background: none;
-}
-
-input, textarea, select {
-  font: inherit;
-}
-
-/* ═══════════════════════════════════════════════════════
-   Glassmorphism Utilities
-   ═══════════════════════════════════════════════════════ */
-
-.glass {
-  background: var(--surface-overlay);
-  backdrop-filter: blur(16px) saturate(1.2);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-}
-
-.glass-elevated {
-  background: var(--surface-overlay);
-  backdrop-filter: blur(24px) saturate(1.3);
-  -webkit-backdrop-filter: blur(24px) saturate(1.3);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
-}
-
-.glass-subtle {
-  background: var(--surface-overlay);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-}
-
-/* ═══════════════════════════════════════════════════════
-   Reduced Motion
-   ═══════════════════════════════════════════════════════ */
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════
-   Focus Styles
-   ═══════════════════════════════════════════════════════ */
 
 :focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+::selection { background: var(--fill); color: var(--on-fill); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-:focus:not(:focus-visible) {
-  outline: none;
-}
+/* ── Buttons ──────────────────────────────────────────────────────────────── */
 
-/* ═══════════════════════════════════════════════════════
-   Scrollbar Styling (subtle)
-   ═══════════════════════════════════════════════════════ */
-
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--border-default);
-  border-radius: var(--radius-full);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--border-strong);
-}
-
-/* ═══════════════════════════════════════════════════════
-   Selection
-   ═══════════════════════════════════════════════════════ */
-
-::selection {
-  background: var(--color-teal-300);
-  color: var(--color-ink-900);
-}
-
-/* ═══════════════════════════════════════════════════════
-   Skeleton Shimmer Animation
-   ═══════════════════════════════════════════════════════ */
-
-@keyframes skeleton-shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
-/* ═══════════════════════════════════════════════════════
-   Loading Dots Animation
-   ═══════════════════════════════════════════════════════ */
-
-.loading-dots {
-  display: flex;
-  gap: 6px;
+.button {
+  --px: 50%;
+  --py: 50%;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 3.5rem;
+  padding: 0.7rem 1.6rem;
+  border-radius: var(--r-control);
+  background: var(--fill);
+  color: var(--on-fill);
+  font-size: 1.125rem;
+  font-weight: 640;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  overflow: hidden;
+  touch-action: manipulation;
+  transition: scale 0.25s var(--settle), background-color 0.2s, opacity 0.2s;
+}
+/* The same rings the body makes, opening from wherever you touch the button. */
+.button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-radial-gradient(
+    circle at var(--px) var(--py),
+    transparent 0 9px,
+    color-mix(in oklab, currentColor 34%, transparent) 10px 12px,
+    transparent 13px 14px
+  );
+  mask: radial-gradient(circle at var(--px) var(--py), #000 var(--reach), transparent calc(var(--reach) + 2px));
+  transition: --reach 0.7s var(--settle);
+}
+.button:active { scale: 0.975; }
+.button:disabled { opacity: 0.45; }
+.button.quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px currentColor; }
+.button.plain { background: transparent; color: var(--ink); padding-inline: 0.75rem; }
+.button.small { min-height: 2.75rem; padding: 0.4rem 1.1rem; font-size: 1rem; border-radius: 11px; }
+@media (hover: hover) {
+  .button:hover:not(:disabled)::before { --reach: 90px; }
 }
 
-.loading-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--text-tertiary);
-  animation: dot-pulse 1.4s ease-in-out infinite;
+.link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  transition: text-decoration-color 0.2s;
 }
+.link:hover { text-decoration-color: currentColor; }
 
-.loading-dot:nth-child(2) { animation-delay: 0.2s; }
-.loading-dot:nth-child(3) { animation-delay: 0.4s; }
+/* ── Words set the way they feel ──────────────────────────────────────────── */
 
-@keyframes dot-pulse {
-  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
-  40%           { transform: scale(1.0); opacity: 1.0; }
+.felt {
+  display: inline-block;
+  font-family: var(--display);
+  font-weight: var(--w, 520);
+  font-stretch: var(--wd, 100%);
+  letter-spacing: var(--ls, 0);
+  transform: skewX(var(--sl, 0deg));
+  transform-origin: 50% 85%;
+  line-height: 1;
 }
+.felt[data-move='buzz'] { --act: felt-buzz 0.5s steps(3) infinite; }
+.felt[data-move='beat'] { --act: felt-beat 1.05s ease-in-out infinite; }
+.felt[data-move='drift'] { --act: felt-drift 4.5s ease-in-out infinite; }
+.felt[data-move='lean'] { --act: felt-lean 1.5s ease-in-out infinite alternate; }
+.felt[data-move='sink'] { --act: felt-sink 2.8s ease-in-out infinite; }
+.felt[data-move='lift'] { --act: felt-lift 1.7s ease-in-out infinite; }
+.felt[data-move='squeeze'] { --act: felt-squeeze 2.2s ease-in-out infinite; }
+.felt[data-move='melt'] { --act: felt-melt 3s ease-in-out infinite; }
+:root:not([data-motion='still']) :is(
+  .felt[data-live='true'], button:hover > .felt, button:focus-visible > .felt
+) { animation: var(--act); }
 
-@media (prefers-reduced-motion: reduce) {
-  .loading-dot {
-    animation: none;
-    opacity: 0.6;
-  }
-}
+@keyframes felt-buzz { 0% { translate: 0 0; } 33% { translate: 0.02em -0.012em; } 66% { translate: -0.018em 0.014em; } }
+@keyframes felt-beat { 0%, 62%, 100% { scale: 1; } 18% { scale: 1.07; } }
+@keyframes felt-drift { 50% { translate: 0.09em -0.03em; opacity: 0.72; } }
+@keyframes felt-lean { to { transform: skewX(calc(var(--sl, 0deg) * 1.9)); translate: 0.05em 0; } }
+@keyframes felt-sink { 50% { translate: 0 0.1em; scale: 1.02 0.94; } }
+@keyframes felt-lift { 50% { translate: 0 -0.1em; } }
+@keyframes felt-squeeze { 50% { scale: 0.93 1.04; } }
+@keyframes felt-melt { 50% { scale: 1.02 1.07; transform: skewX(2.5deg); } }
 
-/* ═══════════════════════════════════════════════════════
-   Layout Utilities
-   ═══════════════════════════════════════════════════════ */
+/* ── Moving between pages ─────────────────────────────────────────────────── */
 
-.container {
-  width: 100%;
-  max-width: var(--max-width-content);
-  margin-inline: auto;
-  padding-inline: var(--space-4);
-}
+::view-transition-group(.page) { animation: none; }
+::view-transition-old(.page) { animation: 0.16s var(--leave) both page-out; }
+::view-transition-new(.page) { animation: 0.45s 0.1s var(--settle) both page-in; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; } }
+/* The stage carries straight through; only the page around it changes. */
+::view-transition-group(stage) { animation: none; }
+::view-transition-old(stage) { display: none; }
+::view-transition-new(stage) { animation: none; opacity: 1; }
 
-.container-wide {
-  width: 100%;
-  max-width: var(--max-width-wide);
-  margin-inline: auto;
-  padding-inline: var(--space-4);
-}
+/* ── Calm mode ────────────────────────────────────────────────────────────── */
 
-@media (min-width: 1024px) {
-  .container,
-  .container-wide {
-    padding-inline: var(--space-8);
-  }
-}
-
-/* Accessibility overrides */
-.reduced-motion * {
-  animation-duration: 0.01s !important;
-  transition-duration: 0.01s !important;
-}
-.font-large {
-  font-size: 112.5% !important; /* 18px base */
-}
-.font-xl {
-  font-size: 125% !important; /* 20px base */
-}
-.high-contrast {
-  --text-primary: #ffffff;
-  --text-secondary: #d4ccc4;
-  --text-tertiary: #a09890;
-  --border-default: rgba(255, 255, 255, 0.16);
-  --border-subtle: rgba(255, 255, 255, 0.08);
+:root[data-motion='still'] :is(*, ::before, ::after),
+:root[data-motion='still']::view-transition-group(*),
+:root[data-motion='still']::view-transition-old(*),
+:root[data-motion='still']::view-transition-new(*) {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
 }

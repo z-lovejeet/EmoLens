@@ -1,0 +1,42 @@
+.groups { display: grid; gap: 1.75rem; }
+.group { min-width: 0; }
+.legend { padding: 0; margin-bottom: 0.6rem; font-weight: 640; }
+.options { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.5rem; }
+.option { position: relative; display: block; cursor: pointer; }
+.option input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.option span {
+  display: grid;
+  place-items: center;
+  min-height: 3.25rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: var(--r-control);
+  background: var(--sink);
+  text-align: center;
+  line-height: 1.2;
+  transition: background-color 0.2s, color 0.2s;
+}
+.option:hover span { background: color-mix(in oklab, var(--sink) 70%, var(--ink) 14%); }
+.option input:checked + span { background: var(--fill); color: var(--on-fill); font-weight: 640; }
+.option input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+.hint { margin-top: 0.6rem; font-size: var(--t-small); color: var(--soft); }
+
+/* The light switch shows the room it gives you. */
+.group[data-key='light'] .option span {
+  min-height: 6.5rem;
+  place-items: end start;
+  padding: 0.75rem 0.9rem;
+  font-weight: 640;
+  background:
+    radial-gradient(circle at 72% 46%, var(--body) 0 0.85rem, transparent 0.9rem),
+    radial-gradient(ellipse 1.7rem 2.6rem at 72% 104%, var(--body) 98%, transparent),
+    radial-gradient(ellipse 1.6rem 3.4rem at 56% 82%, var(--shade), transparent),
+    var(--wall);
+  color: var(--type);
+}
+.group[data-key='light'] .option[data-value='day'] { --wall: #cfd8bd; --body: #1c2ac4; --shade: #1f3a6b66; --type: #16208f; }
+.group[data-key='light'] .option[data-value='night'] { --wall: #10163f; --body: #3146e6; --shade: #02040fcc; --type: #e4ebd4; }
+.group[data-key='light'] .option input:checked + span { box-shadow: 0 0 0 3px var(--lift), 0 0 0 6px var(--ink); }
+
+.group[data-key='text'] .option[data-value='large'] span { font-size: 1.15rem; }
+.group[data-key='text'] .option[data-value='x-large'] span { font-size: 1.3rem; }
+.group[data-key='letters'] .option[data-value='airy'] span { letter-spacing: 0.06em; }

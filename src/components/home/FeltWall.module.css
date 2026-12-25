@@ -1,0 +1,24 @@
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.34em;
+  margin: 0 -0.2em 1.6rem;
+  font-size: clamp(1.9rem, min(3.6vw, 6svh), 3.9rem);
+  line-height: 1;
+}
+.word {
+  position: relative;
+  padding: 0.13em 0.2em 0.17em;
+  border-radius: 0.24em;
+  transition: background-color 0.25s, color 0.25s;
+}
+@media (hover: hover) {
+  .word:hover { background: var(--sink); }
+}
+.word[aria-pressed='true'] { background: var(--pigment); color: var(--on-pigment); }
+.word:focus-visible { outline-offset: 0; }
+.strength { display: flex; align-items: center; gap: 1rem; margin-left: -0.3rem; font-weight: 560; }
+@media (max-width: 47.99rem) {
+  .words { font-size: 1.9rem; }
+}

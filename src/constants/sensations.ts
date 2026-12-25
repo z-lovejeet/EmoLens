@@ -1,6 +1,7 @@
 /**
- * Sensation vocabulary for the check-in UI.
+ * Sensation vocabulary for the check-in.
  * Sourced from User Research Doc §8 (interoception research + alexithymia literature).
+ * How each word looks lives in src/stage/looks.ts.
  */
 
 import type { ZoneId } from '@/lib/store/checkinStore';

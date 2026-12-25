@@ -1,16 +1,13 @@
 import { create } from 'zustand';
-import type { EmotionSuggestion, CopingStrategy, CardData } from '@/lib/ai/state';
-
-export type BodyType = 'male' | 'female';
+import type { CardData, CopingStrategy, DictionaryEntry, EmotionSuggestion } from '@/lib/ai/state';
 
 export type ZoneId =
-  | 'head' | 'throat' | 'chest' | 'stomach' | 'back'
+  | 'head' | 'throat' | 'chest' | 'stomach' | 'back' | 'hips'
   | 'shoulder_l' | 'shoulder_r'
   | 'upper_arm_l' | 'upper_arm_r'
   | 'elbow_l' | 'elbow_r'
   | 'forearm_l' | 'forearm_r'
   | 'hand_l' | 'hand_r'
-  | 'hips'
   | 'thigh_l' | 'thigh_r'
   | 'hamstring_l' | 'hamstring_r'
   | 'knee_l' | 'knee_r'
@@ -19,238 +16,180 @@ export type ZoneId =
 
 export interface SensationEntry {
   type: string;
+  /** 1 barely there, 5 very strong. Drawn as that many rings. */
   intensity: number;
 }
 
-export interface ZoneData {
-  sensations: SensationEntry[];
+/** Exactly where on the figure someone touched, so rings open under the finger. */
+export interface Spot {
+  at: number[];
+  n: number[];
 }
 
 interface CheckinState {
-  bodyType: BodyType | null;
-  activeZone: ZoneId | null;
-  activeZoneIsRear: boolean;
-  hoveredZone: ZoneId | null;
-  isZoomed: boolean;
-  zoneData: Record<ZoneId, ZoneData>;
-  isProcessing: boolean;
-  context: string;
+  /** What has been marked, in the order it was marked. */
+  marks: { zone: ZoneId; sensations: SensationEntry[] }[];
+  spots: Partial<Record<ZoneId, Spot>>;
+  open: ZoneId | null;
+  note: string;
 
-  // Results state
   threadId: string | null;
   suggestions: EmotionSuggestion[];
   validationMessage: string | null;
+  /** True when the AI did not answer and these came from the built-in list. */
+  usedFallback: boolean;
+  remapCount: number;
+
   selectedEmotion: string | null;
   copingStrategies: CopingStrategy[];
   communicationCard: CardData | null;
-  dictionaryUpdate: any | null;
-  remapCount: number;
-  isCrisis: boolean;
-  crisisMessage: string | null;
-  savedCardIds: string[];
-  markCardSaved: (cardId: string) => void;
+  dictionaryUpdate: DictionaryEntry | null;
+  /** Strategy name to whether it helped. */
+  feedback: Record<string, boolean>;
+  saved: boolean;
 
-  // Results actions
-  setCheckinResult: (result: {
-    suggestions: EmotionSuggestion[];
-    validation: string;
-    threadId: string;
-  }) => void;
-  setCrisisResult: (message: string) => void;
-  setSelectedEmotion: (emotion: string) => void;
-  setSelectionResult: (result: {
+  isCrisis: boolean;
+
+  openZone: (zone: ZoneId, spot?: Spot) => void;
+  closeZone: () => void;
+  toggleSensation: (zone: ZoneId, type: string) => void;
+  setIntensity: (zone: ZoneId, type: string, intensity: number) => void;
+  clearZone: (zone: ZoneId) => void;
+  setNote: (note: string) => void;
+
+  setCheckinResult: (r: { suggestions: EmotionSuggestion[]; validation: string; threadId: string; usedFallback?: boolean }) => void;
+  setRemapResult: (r: { suggestions: EmotionSuggestion[]; validation: string; usedFallback?: boolean }) => void;
+  setCrisis: () => void;
+  /** It was a misunderstanding. Keeps the map and note, so nothing has to be done again. */
+  leaveCrisis: () => void;
+  setSelectionResult: (r: {
+    emotion: string;
     copingStrategies: CopingStrategy[];
     communicationCard: CardData;
-    dictionaryUpdate?: any | null;
+    dictionaryUpdate?: DictionaryEntry | null;
   }) => void;
-  setRemapResult: (result: {
-    suggestions: EmotionSuggestion[];
-    validation: string;
-  }) => void;
-  incrementRemapCount: () => void;
-
-  selectZone: (zone: ZoneId, isRear?: boolean) => void;
-  deselectZone: () => void;
-  setHoveredZone: (zone: ZoneId | null) => void;
-  addSensation: (zone: ZoneId, sensation: SensationEntry) => void;
-  removeSensation: (zone: ZoneId, index: number) => void;
-  clearZone: (zone: ZoneId) => void;
-  setContext: (context: string) => void;
-  setProcessing: (processing: boolean) => void;
-  getZoneSensationCount: (zone: ZoneId) => number;
-  getAverageIntensity: (zone: ZoneId) => number;
-  setBodyType: (type: BodyType | null) => void;
+  /** Back to the suggestions, to pick a different word. */
+  clearChoice: () => void;
+  setFeedback: (strategy: string, helped: boolean) => void;
+  setSaved: () => void;
   reset: () => void;
 }
 
-const ALL_ZONES: ZoneId[] = [
-  'head', 'throat', 'shoulder_l', 'shoulder_r',
-  'chest', 'stomach', 'back', 'hips',
-  'upper_arm_l', 'upper_arm_r',
-  'elbow_l', 'elbow_r', 'forearm_l', 'forearm_r',
-  'hand_l', 'hand_r',
-  'thigh_l', 'thigh_r', 'hamstring_l', 'hamstring_r',
-  'knee_l', 'knee_r', 'calf_l', 'calf_r',
-  'foot_l', 'foot_r',
-];
-
-const createEmptyZoneData = (): Record<ZoneId, ZoneData> => {
-  return ALL_ZONES.reduce((acc, z) => {
-    acc[z] = { sensations: [] };
-    return acc;
-  }, {} as Record<ZoneId, ZoneData>);
-};
-
-export const useCheckinStore = create<CheckinState>((set, get) => ({
-  bodyType: null,
-  activeZone: null,
-  activeZoneIsRear: false,
-  hoveredZone: null,
-  isZoomed: false,
-  zoneData: createEmptyZoneData(),
-  isProcessing: false,
-  context: '',
-  threadId: null,
-  suggestions: [],
-  validationMessage: null,
+const NO_CHOICE = {
   selectedEmotion: null,
   copingStrategies: [],
   communicationCard: null,
   dictionaryUpdate: null,
+  feedback: {},
+  saved: false,
+};
+
+const EMPTY = {
+  marks: [],
+  spots: {},
+  open: null,
+  note: '',
+  threadId: null,
+  suggestions: [],
+  validationMessage: null,
+  usedFallback: false,
   remapCount: 0,
   isCrisis: false,
-  crisisMessage: null,
-  savedCardIds: [],
+  ...NO_CHOICE,
+};
 
-  setBodyType: (type) => set({ bodyType: type }),
-  selectZone: (zone, isRear = false) => set({ activeZone: zone, activeZoneIsRear: isRear, isZoomed: true }),
-  deselectZone: () => set({ activeZone: null, activeZoneIsRear: false, isZoomed: false }),
-  setHoveredZone: (zone) => set({ hoveredZone: zone }),
+const DEFAULT_INTENSITY = 3;
 
-  addSensation: (zone, sensation) =>
-    set((state) => ({
-      zoneData: {
-        ...state.zoneData,
-        [zone]: {
-          sensations: [...state.zoneData[zone].sensations, sensation],
-        },
-      },
+export const useCheckinStore = create<CheckinState>((set) => ({
+  ...EMPTY,
+
+  openZone: (zone, spot) =>
+    set((s) => ({ open: zone, spots: spot ? { ...s.spots, [zone]: spot } : s.spots })),
+  closeZone: () => set({ open: null }),
+
+  toggleSensation: (zone, type) =>
+    set((s) => {
+      const mark = s.marks.find((m) => m.zone === zone);
+      if (!mark) return { marks: [...s.marks, { zone, sensations: [{ type, intensity: DEFAULT_INTENSITY }] }] };
+      const has = mark.sensations.some((x) => x.type === type);
+      const sensations = has
+        ? mark.sensations.filter((x) => x.type !== type)
+        : [...mark.sensations, { type, intensity: DEFAULT_INTENSITY }];
+      return {
+        marks: sensations.length
+          ? s.marks.map((m) => (m.zone === zone ? { ...m, sensations } : m))
+          : s.marks.filter((m) => m.zone !== zone),
+      };
+    }),
+  setIntensity: (zone, type, intensity) =>
+    set((s) => ({
+      marks: s.marks.map((m) =>
+        m.zone === zone
+          ? { ...m, sensations: m.sensations.map((x) => (x.type === type ? { ...x, intensity } : x)) }
+          : m,
+      ),
     })),
+  clearZone: (zone) => set((s) => ({ marks: s.marks.filter((m) => m.zone !== zone) })),
+  setNote: (note) => set({ note }),
 
-  removeSensation: (zone, index) =>
-    set((state) => ({
-      zoneData: {
-        ...state.zoneData,
-        [zone]: {
-          sensations: state.zoneData[zone].sensations.filter((_, i) => i !== index),
-        },
-      },
-    })),
-
-  clearZone: (zone) =>
-    set((state) => ({
-      zoneData: {
-        ...state.zoneData,
-        [zone]: { sensations: [] },
-      },
-    })),
-
-  setContext: (context) => set({ context }),
-  setProcessing: (processing) => set({ isProcessing: processing }),
-
-  setCheckinResult: (result) => set({
-    suggestions: result.suggestions,
-    validationMessage: result.validation,
-    threadId: result.threadId,
-    isCrisis: false,
-    crisisMessage: null,
-  }),
-
-  setCrisisResult: (message) => set({
-    isCrisis: true,
-    crisisMessage: message,
-    suggestions: [],
-  }),
-
-  setSelectedEmotion: (emotion) => set({ selectedEmotion: emotion }),
-
-  setSelectionResult: (result) => set({
-    copingStrategies: result.copingStrategies,
-    communicationCard: result.communicationCard,
-    dictionaryUpdate: result.dictionaryUpdate || null,
-  }),
-
-  setRemapResult: (result) => set({
-    suggestions: result.suggestions,
-    validationMessage: result.validation,
-  }),
-
-  incrementRemapCount: () => set((state) => ({ remapCount: state.remapCount + 1 })),
-
-  markCardSaved: (cardId) => set((state) => ({
-    savedCardIds: state.savedCardIds.includes(cardId)
-      ? state.savedCardIds
-      : [...state.savedCardIds, cardId],
-  })),
-
-  getZoneSensationCount: (zone) => get().zoneData[zone].sensations.length,
-
-  getAverageIntensity: (zone) => {
-    const sensations = get().zoneData[zone].sensations;
-    if (sensations.length === 0) return 0;
-    const sum = sensations.reduce((acc, s) => acc + s.intensity, 0);
-    return Math.round(sum / sensations.length);
-  },
-
-  reset: () =>
+  // A new reading always starts clean, so last time's choice never shows through.
+  setCheckinResult: ({ suggestions, validation, threadId, usedFallback = false }) =>
     set({
-      bodyType: null,
-      activeZone: null,
-      activeZoneIsRear: false,
-      hoveredZone: null,
-      isZoomed: false,
-      zoneData: createEmptyZoneData(),
-      isProcessing: false,
-      context: '',
-      threadId: null,
-      suggestions: [],
-      validationMessage: null,
-      selectedEmotion: null,
-      copingStrategies: [],
-      communicationCard: null,
-      dictionaryUpdate: null,
+      ...NO_CHOICE,
+      suggestions,
+      validationMessage: validation,
+      threadId,
+      usedFallback,
       remapCount: 0,
       isCrisis: false,
-      crisisMessage: null,
-      savedCardIds: [],
     }),
+  setRemapResult: ({ suggestions, validation, usedFallback = false }) =>
+    set((s) => ({ suggestions, validationMessage: validation, usedFallback, remapCount: s.remapCount + 1 })),
+  setCrisis: () => set({ ...NO_CHOICE, isCrisis: true, suggestions: [] }),
+  leaveCrisis: () => set({ isCrisis: false }),
+  setSelectionResult: ({ emotion, copingStrategies, communicationCard, dictionaryUpdate = null }) =>
+    set({ ...NO_CHOICE, selectedEmotion: emotion, copingStrategies, communicationCard, dictionaryUpdate }),
+  clearChoice: () => set(NO_CHOICE),
+  setFeedback: (strategy, helped) => set((s) => ({ feedback: { ...s.feedback, [strategy]: helped } })),
+  setSaved: () => set({ saved: true }),
+  reset: () => set(EMPTY),
 }));
 
-export const ZONE_LABELS: Record<ZoneId, string> = {
+/* ── Names ───────────────────────────────────────────────────────────────── */
+
+const PARTS: Record<string, string> = {
   head: 'Head',
   throat: 'Throat',
-  shoulder_l: 'Left Shoulder',
-  shoulder_r: 'Right Shoulder',
   chest: 'Chest',
   stomach: 'Stomach',
   back: 'Back',
-  hips: 'Hips & Glutes',
-  upper_arm_l: 'Left Upper Arm',
-  upper_arm_r: 'Right Upper Arm',
-  elbow_l: 'Left Elbow',
-  elbow_r: 'Right Elbow',
-  forearm_l: 'Left Forearm',
-  forearm_r: 'Right Forearm',
-  hand_l: 'Left Hand',
-  hand_r: 'Right Hand',
-  thigh_l: 'Left Thigh',
-  thigh_r: 'Right Thigh',
-  hamstring_l: 'Left Hamstring',
-  hamstring_r: 'Right Hamstring',
-  knee_l: 'Left Knee',
-  knee_r: 'Right Knee',
-  calf_l: 'Left Lower Leg',
-  calf_r: 'Right Lower Leg',
-  foot_l: 'Left Foot',
-  foot_r: 'Right Foot',
+  hips: 'Hips',
+  shoulder: 'Shoulder',
+  upper_arm: 'Upper arm',
+  elbow: 'Elbow',
+  forearm: 'Forearm',
+  hand: 'Hand',
+  thigh: 'Thigh',
+  hamstring: 'Back of thigh',
+  knee: 'Knee',
+  calf: 'Lower leg',
+  foot: 'Foot',
 };
+
+/** Body areas in reading order. Paired ones have a left and a right. */
+export const BODY_PARTS: { part: string; label: string; zones: ZoneId[] }[] = Object.entries(PARTS).map(
+  ([part, label]) => ({
+    part,
+    label,
+    zones: (['head', 'throat', 'chest', 'stomach', 'back', 'hips'].includes(part)
+      ? [part]
+      : [`${part}_l`, `${part}_r`]) as ZoneId[],
+  }),
+);
+
+export function zoneLabel(zone: string): string {
+  const side = zone.endsWith('_l') ? 'Left' : zone.endsWith('_r') ? 'Right' : '';
+  const part = PARTS[zone.replace(/_[lr]$/, '')] ?? zone.replace(/_/g, ' ');
+  if (!side) return part;
+  return part.startsWith('Back of') ? `Back of ${side.toLowerCase()} thigh` : `${side} ${part.toLowerCase()}`;
+}

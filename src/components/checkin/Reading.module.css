@@ -1,0 +1,18 @@
+.reading {
+  position: fixed;
+  left: var(--gutter);
+  bottom: clamp(1.75rem, 5vw, 4rem);
+  z-index: 5;
+  max-width: min(38rem, 44vw);
+  animation: arrive 0.7s 0.15s var(--settle) both;
+}
+@keyframes arrive { from { opacity: 0; translate: 0 1rem; } }
+.title { font-size: var(--t-huge); }
+.note { max-width: 28rem; margin: 1.1rem 0 1.5rem; font-size: var(--t-lead); animation: note 0.5s both; }
+@keyframes note { from { opacity: 0; } }
+
+@media (max-width: 47.99rem) {
+  .reading { right: 0; left: 0; bottom: 0; max-width: none; padding: 1.5rem var(--gutter) calc(2rem + env(safe-area-inset-bottom)); background: var(--ground); }
+  .title { font-size: 2.6rem; }
+  .note { min-height: 4.5em; margin: 0.75rem 0 1rem; font-size: var(--t-body); }
+}

@@ -1,0 +1,61 @@
+.hero {
+  touch-action: pan-y; /* sideways drags turn the figure */
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: max(100svh, 34rem);
+  padding: calc(var(--head) + 0.6rem) var(--gutter) clamp(1.75rem, 4svh, 3rem);
+}
+
+.title {
+  position: relative;
+  z-index: 0;
+  margin-left: -0.045em;
+  font-size: min(15.2vw, 24.6svh);
+  font-weight: 670;
+  letter-spacing: -0.034em;
+  line-height: 0.83;
+}
+.title span { display: block; width: fit-content; white-space: nowrap; }
+.title span:nth-child(2) { font-stretch: 96%; }
+.title span:nth-child(3) { font-stretch: 97%; }
+/* The letters breathe with the figure, six times a minute. */
+:global(:root:not([data-motion='still'])) .title span { animation: breathe 9.6s ease-in-out infinite; }
+@keyframes breathe { 50% { font-stretch: 103%; } }
+
+.pin { position: fixed; top: 0; left: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 0.4s; }
+.pin[data-on='true'] { opacity: 1; }
+.pin[data-behind] { opacity: 0; }
+.word {
+  color: #e9efda;
+  font-size: clamp(1.6rem, 3.1vw, 2.9rem);
+  translate: -50% 0;
+}
+.word { animation: arrive 0.7s 0.25s var(--settle) both; }
+@keyframes arrive { from { opacity: 0; font-stretch: 100%; font-weight: 400; } }
+
+.flat { position: absolute; top: 14svh; right: var(--gutter); z-index: 1; width: min(38vw, 66svh); aspect-ratio: 1; border-radius: 50%; background: var(--pigment); }
+
+.intro { position: relative; z-index: 2; align-self: end; max-width: 34rem; padding-top: 1.5rem; }
+.intro p { font-size: var(--t-lead); line-height: 1.42; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 1.35rem; }
+
+@media (min-width: 48rem) {
+  .intro { max-width: min(34rem, 42vw); }
+}
+
+@media (max-width: 47.99rem) {
+  .hero { grid-template-rows: auto 1fr auto; padding-top: calc(var(--head) - 0.25rem); padding-inline: 0; padding-bottom: 0; }
+  .title { margin-left: calc(var(--gutter) - 0.04em); font-size: min(23.5vw, 12.6svh); }
+  .flat { position: relative; top: 0; right: 0; grid-row: 2; align-self: center; justify-self: center; width: min(62vw, 30svh); }
+  /* The figure rises from behind this panel. */
+  .intro {
+    grid-row: 3;
+    max-width: none;
+    padding: 1.35rem var(--gutter) calc(6rem + env(safe-area-inset-bottom));
+    background: var(--ground);
+  }
+  .intro p { font-size: 1.0625rem; }
+  .actions { margin-top: 1rem; }
+  .actions > :first-child { flex: 1 1 100%; }
+  .actions > :last-child { display: none; }
+}

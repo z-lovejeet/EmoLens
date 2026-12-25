@@ -1,40 +1,29 @@
 'use client';
 
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import styles from './Button.module.css';
+import Link from 'next/link';
+import type { ComponentProps, PointerEvent } from 'react';
 
-// Types
-type ButtonVariant = 'primary' | 'secondary' | 'ghost';
-type ButtonSize = 'sm' | 'md' | 'lg';
+type Variant = 'fill' | 'quiet' | 'plain';
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
-  loading?: boolean;
-  icon?: ReactNode;
+/** Rings on a button open from wherever the pointer came in. */
+function follow(e: PointerEvent<HTMLElement>) {
+  const box = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--px', `${e.clientX - box.left}px`);
+  e.currentTarget.style.setProperty('--py', `${e.clientY - box.top}px`);
 }
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ variant = 'primary', size = 'md', loading, icon, className, children, disabled, ...props }, ref) => {
-    return (
-      <button
-        ref={ref}
-        className={[
-          styles.btn,
-          styles[variant],
-          styles[size],
-          loading ? styles.loading : '',
-          className || '',
-        ].filter(Boolean).join(' ')}
-        disabled={disabled || loading}
-        {...props}
-      >
-        {loading && <span className={styles.spinner} aria-hidden="true" />}
-        {icon && !loading && <span className={styles.icon}>{icon}</span>}
-        {children && <span>{children}</span>}
-      </button>
-    );
-  }
-);
+const names = (variant: Variant, small?: boolean, className?: string) =>
+  ['button', variant !== 'fill' && variant, small && 'small', className].filter(Boolean).join(' ');
 
-Button.displayName = 'Button';
+interface Look {
+  variant?: Variant;
+  small?: boolean;
+}
+
+export function Button({ variant = 'fill', small, className, type = 'button', ...rest }: ComponentProps<'button'> & Look) {
+  return <button type={type} className={names(variant, small, className)} onPointerEnter={follow} {...rest} />;
+}
+
+export function ButtonLink({ variant = 'fill', small, className, ...rest }: ComponentProps<typeof Link> & Look) {
+  return <Link className={names(variant, small, className)} onPointerEnter={follow} {...rest} />;
+}

@@ -101,6 +101,24 @@ export async function upsertDictionaryLocal(
   }
 }
 
+/** Notes whether a strategy helped with an emotion that is already saved. */
+export async function rateStrategyLocal(emotion: string, strategy: string, helped: boolean) {
+  const db = await getLocalDB();
+  const entry = await db.getFromIndex('dictionary', 'by-emotion', emotion);
+  if (!entry) return;
+  const without = (list: string[]) => list.filter((name) => name !== strategy);
+  const effective = without(entry.effective_coping);
+  const ineffective = without(entry.ineffective_coping);
+  await db.put('dictionary', {
+    ...entry,
+    effective_coping: helped ? [...effective, strategy] : effective,
+    ineffective_coping: helped ? ineffective : [...ineffective, strategy],
+    synced: false,
+    synced_at: null,
+    updated_at: new Date().toISOString(),
+  });
+}
+
 // ── Coping log operations ──
 
 export async function saveCopingLocal(

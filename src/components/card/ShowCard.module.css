@@ -1,0 +1,64 @@
+.card {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  overflow: clip;
+  border-radius: 1.75rem;
+  background: #eef3df;
+  color: #16208f;
+}
+.front {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  min-height: 104cqw;
+  padding: 6cqw 7cqw 6.5cqw;
+  overflow: clip;
+  background: #1b2cb8;
+  color: #eef3df;
+}
+.art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lead, .emotion, .level { position: relative; }
+.lead { font-size: max(1rem, 5.4cqw); font-weight: 560; }
+.emotion {
+  /* Long words get narrower letters before they get smaller ones. */
+  font-size: clamp(8cqw, calc(170cqw / var(--n)), 20cqw);
+  font-stretch: 84%;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.level { margin-top: 1.6cqw; font-size: max(1rem, 5cqw); font-weight: 560; }
+
+.back { padding: 6cqw 7cqw 7.5cqw; }
+.helpTitle { font-size: max(1.0625rem, 5.2cqw); font-weight: 700; line-height: 1.2; }
+.helps { display: grid; gap: 2.2cqw; margin-top: 3cqw; font-size: max(1rem, 4.7cqw); line-height: 1.32; }
+.helps li { position: relative; padding-left: 1.5em; }
+/* A single ring marks each line. */
+.helps li::before {
+  content: '';
+  position: absolute;
+  top: 0.32em;
+  left: 0.05em;
+  width: 0.72em;
+  height: 0.72em;
+  border: 0.17em solid #1c2ac4;
+  border-radius: 50%;
+}
+.note { margin-top: 5cqw; padding-top: 4.4cqw; border-top: 2px solid #c0cbab; font-size: max(1rem, 4.3cqw); line-height: 1.38; }
+
+/* Held up: everything as large as the screen allows. */
+.card[data-size='hold'] { display: grid; grid-template-rows: minmax(38svh, 1fr) auto; min-height: 100svh; border-radius: 0; }
+.card[data-size='hold'] .front { min-height: 0; padding-top: 5rem; }
+@media (min-width: 60rem) {
+  .card[data-size='hold'] { grid-template: 100svh / 1.1fr 1fr; }
+  .card[data-size='hold'] .front { padding: 5rem 4.4cqw 4cqw; }
+  .card[data-size='hold'] .emotion { font-size: clamp(3.6cqw, calc(86cqw / var(--n)), 11cqw); }
+  .card[data-size='hold'] .lead, .card[data-size='hold'] .level { font-size: 2.3cqw; }
+  .card[data-size='hold'] .back { align-self: center; padding: 5rem 4cqw 4cqw; }
+  .card[data-size='hold'] .helpTitle { font-size: 2.4cqw; }
+  .card[data-size='hold'] .helps { gap: 1.3cqw; margin-top: 1.6cqw; font-size: 2.4cqw; line-height: 1.25; }
+  .card[data-size='hold'] .note { margin-top: 2.2cqw; padding-top: 2cqw; font-size: 1.75cqw; }
+}

@@ -1,0 +1,33 @@
+.index { width: fit-content; }
+.row { display: flex; align-items: baseline; gap: 0.35rem; min-height: 2rem; }
+.zone, .part { font-size: 1.125rem; line-height: 1.25; }
+.part { min-width: 8.2rem; }
+.zone {
+  position: relative;
+  margin-inline: -0.5rem;
+  padding: 0.28rem 0.5rem;
+  border-radius: 9px;
+  font-weight: 640;
+  transition: background-color 0.15s;
+}
+.part ~ .zone { margin-inline: 0; font-weight: 560; }
+@media (hover: hover) {
+  .zone:hover { background: var(--sink); }
+}
+.zone svg { position: absolute; inset: 0 -0.15rem; width: calc(100% + 0.3rem); height: 100%; overflow: visible; pointer-events: none; }
+.zone path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  animation: draw 0.7s var(--settle) both;
+}
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (max-width: 47.99rem) {
+  .index { width: 100%; }
+  .row { min-height: 3rem; align-items: center; }
+  .zone { min-height: 2.75rem; padding-inline: 0.75rem; }
+  .part { min-width: 9rem; }
+}

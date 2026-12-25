@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/logo.png" alt="EmoLens Logo" width="120" height="120" style="border-radius: 24px;" />
+  <img src="public/logo.png" alt="EmoLens Logo" width="120" height="120" />
 </p>
 
 <h1 align="center">EmoLens</h1>
@@ -17,7 +17,7 @@
   <a href="#-tech-stack"><img src="https://img.shields.io/badge/Next.js_16-black?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js 16" /></a>
   <a href="#-ai-architecture"><img src="https://img.shields.io/badge/Gemini_3.6_Flash-4285F4?style=for-the-badge&logo=google&logoColor=white" alt="Gemini 3.6 Flash" /></a>
   <a href="#-ai-architecture"><img src="https://img.shields.io/badge/LangGraph_JS-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white" alt="LangGraph JS" /></a>
-  <a href="#-3d-body-mapping"><img src="https://img.shields.io/badge/React_Three_Fiber-000000?style=for-the-badge&logo=three.js&logoColor=white" alt="React Three Fiber" /></a>
+  <a href="#-3d-body-mapping"><img src="https://img.shields.io/badge/Three.js-1B2CB8?style=for-the-badge&logo=three.js&logoColor=white" alt="Three.js" /></a>
   <a href="#-data--privacy"><img src="https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" /></a>
 </p>
 
@@ -84,7 +84,7 @@ EmoLens follows a clinically-informed, four-step flow that translates physical s
 └─────────────────┘     └─────────────────┘     └─────────────────┘     └─────────────────┘
 ```
 
-**Step 1 — Tap Where You Feel It:** Users interact with a 3D human body model, selecting from 12 distinct zones (head, chest, stomach, hands, etc.)
+**Step 1 — Tap Where You Feel It:** Users interact with a 3D human body model, selecting from 26 body areas (head, chest, stomach, hands, etc.), on the figure or from a list
 
 **Step 2 — Describe What You Feel:** For each zone, users select sensations — tightness, tingling, warmth, pressure, heaviness — and set intensity on a 1–5 scale
 
@@ -97,11 +97,10 @@ EmoLens follows a clinically-informed, four-step flow that translates physical s
 ## Features
 
 ### Interactive 3D Body Mapping
-- **12 clickable body zones** rendered as a low-poly 3D human model using React Three Fiber
-- GSAP-powered camera zoom transitions when selecting zones
-- Intensity-mapped emissive glow shaders (1–5 scale, from cool mint to warm coral)
-- Supports both male and female body models with a "Change Model" option
-- Automatic 2D SVG fallback if WebGL is unavailable
+- **26 body areas** on an original 3D figure. Touch one, or use the matching text list, which works with a keyboard or screen reader and without 3D
+- Every sensation has its own **living ring pattern** on the skin: "tight" closes in, "buzzing" shivers, "heavy" sags
+- **The number of rings is the intensity**, 1 to 5, so strength never depends on colour alone
+- Two neutral figures to choose from, front and back
 
 ### AI-Powered Emotion Translation
 - **LangGraph JS** stateful directed graph — not a simple chain, but a multi-node workflow with branching logic
@@ -114,7 +113,7 @@ EmoLens follows a clinically-informed, four-step flow that translates physical s
 - **Local-first learning engine** that maps recurring body sensation patterns to emotions over time
 - Each user builds their own vocabulary — their body, their patterns, their words
 - Dictionary data feeds back into AI for increasingly personalized results
-- Premium glassmorphic card interface with click-to-view full details
+- Each word shows its own ring pattern, and appears on the 3D figure as you browse
 
 ### Communication Cards
 - Exportable, shareable cards designed for non-verbal communication
@@ -145,17 +144,16 @@ EmoLens follows a clinically-informed, four-step flow that translates physical s
 | **Next.js 16** (App Router) | Full-stack React framework with server-side API routes |
 | **React 19** | UI component library |
 | **TypeScript** | End-to-end type safety |
-| **CSS Modules** | Scoped, maintainable styling with design tokens |
-| **Framer Motion** | React component mount/unmount and layout animations |
+| **CSS Modules** | Scoped styling on a small set of design tokens |
+| **View Transitions** | Pages change around the 3D figure, which never reloads |
+| **Native `<dialog>` and popovers** | Focus, Escape and layering handled by the browser |
 
 ### 3D Engine
 | Technology | Purpose |
 |:---|:---|
-| **React Three Fiber v9** | Declarative Three.js inside React |
-| **@react-three/drei** | Camera controls, environment lighting, HTML overlays |
-| **@react-three/postprocessing** | Selective bloom and vignette effects |
-| **GSAP** | Camera zoom transitions and 3D shader animations |
-| **Three.js** | WebGL rendering engine |
+| **Three.js** | WebGL rendering, one canvas shared by every page |
+| **Custom GLSL shaders** | Ring patterns, pigment surface, soft wall shadow, contour-line reveal |
+| **`scripts/build-figures.mjs`** | Sculpts both figures in code and exports them as compressed GLB |
 
 ### AI & Orchestration
 | Technology | Purpose |
@@ -171,15 +169,15 @@ EmoLens follows a clinically-informed, four-step flow that translates physical s
 | **Supabase** (PostgreSQL) | Cloud database with Row-Level Security |
 | **Supabase Auth** | Google OAuth with "Try First, Save Later" pattern |
 | **IndexedDB** (via `idb`) | Local-first browser storage |
-| **Zustand v5** | Client-side state management (3 dedicated stores) |
+| **Zustand v5** | Client-side state management |
 
 ### Design & UX
 | Technology | Purpose |
 |:---|:---|
-| **Outfit + Inter** | Google Fonts typography (headings + body) |
-| **Lucide React** | Geometric line icons (zero emojis) |
-| **Glassmorphism** | `backdrop-filter: blur()` glass panels throughout |
-| **`prefers-reduced-motion`** | Respects OS-level motion sensitivity at engine level |
+| **Anybody** (variable) | Display type and sensation words, from half to one and a half times normal width |
+| **Atkinson Hyperlegible Next** | Reading text, drawn by the Braille Institute so letters are hard to mix up |
+| **Comfort settings** | Day or night, moving or still, text size, letter spacing, contrast |
+| **`prefers-reduced-motion`** | Stops CSS, page transitions and the 3D engine itself |
 
 ---
 
@@ -261,23 +259,25 @@ The 3D body model is the centerpiece of EmoLens — designed so that a neurodive
 
 | Spec | Value |
 |:---|:---|
-| Body zones | 12 separate meshes |
-| Polygon budget | 8,000 – 15,000 triangles |
-| File format | GLB (compressed) |
-| Lighting rig | Key (warm 1.2) + Fill (cool 0.4) + Rim (peach 0.6) + Ambient (0.15) |
-| Post-processing | Selective Bloom + Vignette |
-| Target FPS | 30+ on iPhone 12 |
-| Fallback | 2D SVG body map if WebGL fails |
+| Body areas | 26, stored on every vertex of the model |
+| Figures | Two original, neutral mannequins (`scripts/build-figures.mjs`) |
+| Size | About 300 KB each, meshopt-compressed GLB |
+| Surface | Matte ultramarine pigment with baked soft light |
+| Shadow | Real cast shadow on the wall, softer with distance |
+| Fallback | The list of body areas becomes the whole interface if WebGL fails |
 
-### Zone Color System (Intensity 1–5)
+### Reading the rings
 
-| Level | Color | Hex | Meaning |
-|:---|:---|:---|:---|
-| 1 — Barely there | Mint | `#88d4ab` | Subtle awareness |
-| 2 — Noticeable | Teal | `#8ecae6` | Clear sensation |
-| 3 — Moderate | Lavender | `#b8a9c9` | Growing intensity |
-| 4 — Strong | Amber | `#e6a97e` | Demanding attention |
-| 5 — Overwhelming | Coral | `#d4807a` | Full saturation |
+| Rings | Meaning |
+|:---|:---|
+| 1 | Barely there |
+| 2 | Mild |
+| 3 | Clear |
+| 4 | Strong |
+| 5 | Very strong |
+
+Colour groups sensations by kind (heat, cold, pressure, energy, pain, unease, faintness). The pattern and look of all 46 words live in `src/stage/looks.ts`.
+
 
 ---
 
@@ -321,13 +321,13 @@ All tables protected by **Row-Level Security (RLS)** — users can only read/wri
 
 | Principle | Implementation |
 |:---|:---|
-| **Sensory-safe** | Respects `prefers-reduced-motion`; no auto-play audio; soft lighting |
-| **Zero emojis** | Emojis are ambiguous and culturally inconsistent — Lucide line icons only |
-| **Glassmorphism** | Frosted glass panels with `backdrop-filter: blur()` throughout |
-| **Dark mode only** | Reduced visual stimulation for sensory-sensitive users |
-| **WCAG 2.1 AA** | Minimum 4.5:1 contrast ratio; 44px minimum touch targets |
-| **Typography** | Outfit (headings) + Inter (body) via Google Fonts |
-| **8px grid** | Consistent spacing with CSS custom properties |
+| **Two inks** | Ultramarine and celadon. Day prints blue on green, night swaps them. Any other colour on screen is a sensation |
+| **Rings are the language** | The same contour rings are the map, the loading state, the cards, the dictionary and the logo |
+| **Words look like they feel** | "Tight" is narrow, "swollen" is wide, "numb" is faint |
+| **Sensory-safe** | Follows the device's light and motion settings, with a Still mode that stops everything; no sound |
+| **Zero emojis** | Emojis are ambiguous and culturally inconsistent |
+| **WCAG 2.1 AA** | Text contrast of at least 5:1 in both lights; full keyboard use; 44px touch targets |
+
 
 ---
 
@@ -337,10 +337,9 @@ All tables protected by **Row-Level Security (RLS)** — users can only read/wri
 emolens/
 ├── public/
 │   ├── logo.png                    # App logo
-│   └── models/
-│       ├── female-body.glb         # Female 3D body model
-│       └── male-body.glb           # Male 3D body model
+│   └── figures/                    # The two 3D figures (generated)
 ├── scripts/
+│   ├── build-figures.mjs           # Sculpts the 3D figures
 │   └── migrate.mjs                 # Supabase migration runner
 ├── supabase/
 │   └── migrations/                 # SQL schema & RLS policies
@@ -357,23 +356,23 @@ emolens/
 │   │       ├── coping/             # Coping strategy generation
 │   │       └── dictionary/         # Dictionary CRUD
 │   ├── components/
-│   │   ├── body/                   # 3D body model & scene
-│   │   ├── checkin/                # Sensation panel & controls
-│   │   ├── dictionary/             # Dictionary entry cards
-│   │   ├── results/                # Emotion cards, coping cards, communication cards
-│   │   ├── layout/                 # Navigation & Footer
-│   │   ├── auth/                   # Auth button & provider
-│   │   └── ui/                     # Reusable UI primitives
+│   │   ├── home/                   # Hero, scroll chapters, word wall
+│   │   ├── checkin/                # Body list, sensation panel, reading state
+│   │   ├── results/                # Suggestions, things that help, crisis screen
+│   │   ├── card/                   # Hold-up card, lanyard, saving and sharing
+│   │   ├── words/                  # My words (the dictionary)
+│   │   ├── shell/                  # Header, footer, comfort settings, account, logo
+│   │   ├── auth/                   # Auth provider
+│   │   └── ui/                     # Buttons, sheet, ring artwork, strength control
+│   ├── stage/                      # The 3D stage: engine, shaders, sensation looks
 │   ├── lib/
 │   │   ├── ai/                     # LangGraph graph, nodes, LLM config
 │   │   ├── prompts/                # All AI system/user prompts
 │   │   ├── db/                     # IndexedDB + Supabase clients & sync
 │   │   ├── store/                  # Zustand state stores
-│   │   ├── three/                  # Camera positions, materials, zone mapping
-│   │   ├── animations/             # GSAP config, motion variants, tokens
-│   │   └── utils/                  # Card export utilities
+│   │   └── utils/                  # Card pictures, ring fingerprints
 │   ├── constants/                  # Sensation vocabulary
-│   ├── hooks/                      # useReducedMotion
+│   ├── hooks/                      # useWide
 │   └── types/                      # Database TypeScript types
 └── package.json
 ```
@@ -464,11 +463,11 @@ Then deploy via [Vercel](https://vercel.com):
 | Metric | Target | Notes |
 |:---|:---|:---|
 | First Contentful Paint | < 1.5s | Optimized font loading, code splitting |
-| 3D Model Load | < 3s | Compressed GLB, progressive loading |
+| 3D Model Load | < 1s | About 300 KB, one figure at a time |
 | AI Mapping Latency | < 5s | Dual LLM with automatic failover |
-| Mobile FPS | 30+ | `frameloop="demand"`, DPR capping `[1, 2]` |
-| JS Bundle | < 200KB gzipped | Dynamic imports for Three.js and GSAP |
-| Total Page Weight | < 5MB | Excluding 3D model assets |
+| Mobile FPS | 30+ | Capped pixel count that drops further on slow devices; sleeps when still or hidden |
+| JS Bundle | < 400KB gzipped | Including Three.js, loaded after the page |
+| Total Page Weight | < 1MB | Home page, including fonts and the 3D figure |
 
 ---
 
@@ -481,7 +480,7 @@ EmoLens is built with a 4-layer fallback architecture to ensure it **never leave
 | **LLM Primary** | Gemini 3.6 Flash available | Full AI emotion mapping |
 | **LLM Fallback** | Gemini unavailable | Auto-switch to Groq Llama 3.3 70B |
 | **Static Fallback** | Both LLMs fail | Pre-mapped sensation → emotion JSON lookup table |
-| **3D Fallback** | WebGL crashes or unsupported | 2D interactive SVG body map |
+| **3D Fallback** | WebGL crashes or unsupported | The full list of body areas, which works on its own |
 
 ---
 
