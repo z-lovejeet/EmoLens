@@ -7,7 +7,6 @@ interface SelectionRequest {
   threadId: string;
   selectedEmotion: string;
   bodyData?: BodyZoneInput[];
-  userId?: string;
   sensoryPreferences?: string[];
 }
 

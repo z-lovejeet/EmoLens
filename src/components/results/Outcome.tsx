@@ -6,8 +6,8 @@ import { CardActions } from '@/components/card/CardActions';
 import { Lanyard } from '@/components/card/Lanyard';
 import { ShowCard, type CardFace, type Level } from '@/components/card/ShowCard';
 import { Button } from '@/components/ui/Button';
-import { rateStrategyLocal, saveCopingLocal } from '@/lib/db/local/operations';
-import { saveDictionaryAndCardDual } from '@/lib/db/supabase/sync';
+import { saveCardLocal } from '@/lib/db/local/cardOperations';
+import { rateStrategyLocal, saveCopingLocal, upsertDictionaryLocal } from '@/lib/db/local/operations';
 import { useCheckinStore } from '@/lib/store/checkinStore';
 import { useDictionaryStore } from '@/lib/store/dictionaryStore';
 import { useToastStore } from '@/lib/store/toastStore';
@@ -60,36 +60,34 @@ export function Outcome({ onStartOver }: { onStartOver: () => void }) {
     const now = new Date().toISOString();
     const rated = (helped: boolean) => Object.keys(feedback).filter((name) => feedback[name] === helped);
     try {
-      await saveDictionaryAndCardDual(
-        {
-          id: crypto.randomUUID(),
-          emotion: word,
-          body_patterns: marks.map(({ zone, sensations }) => ({
-            zone,
-            sensations: sensations.map((s) => s.type),
-            avgIntensity: Math.round(sensations.reduce((sum, s) => sum + s.intensity, 0) / sensations.length),
-          })),
-          frequency: 1,
-          effective_coping: rated(true),
-          ineffective_coping: rated(false),
-          first_identified: now,
-          last_identified: now,
-          synced: false,
-          synced_at: null,
-          updated_at: now,
-        },
-        {
-          id: communicationCard?.id ?? crypto.randomUUID(),
-          checkin_id: threadId,
-          emotion: face.emotion,
-          intensity_level: face.level,
-          what_helps_me: face.helps,
-          validation_message: face.note ?? null,
-          created_at: now,
-          synced: false,
-          synced_at: null,
-        },
-      );
+      await upsertDictionaryLocal({
+        id: crypto.randomUUID(),
+        emotion: word,
+        body_patterns: marks.map(({ zone, sensations }) => ({
+          zone,
+          sensations: sensations.map((s) => s.type),
+          avgIntensity: Math.round(sensations.reduce((sum, s) => sum + s.intensity, 0) / sensations.length),
+        })),
+        frequency: 1,
+        effective_coping: rated(true),
+        ineffective_coping: rated(false),
+        first_identified: now,
+        last_identified: now,
+        synced: false,
+        synced_at: null,
+        updated_at: now,
+      });
+      await saveCardLocal({
+        id: communicationCard?.id ?? crypto.randomUUID(),
+        checkin_id: threadId,
+        emotion: face.emotion,
+        intensity_level: face.level,
+        what_helps_me: face.helps,
+        validation_message: face.note ?? null,
+        created_at: now,
+        synced: false,
+        synced_at: null,
+      });
       await useDictionaryStore.getState().refresh();
       store.setSaved();
       toast(`Saved ${word} to My words`, 'success');

@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Anybody, Atkinson_Hyperlegible_Next } from 'next/font/google';
 import { ViewTransition } from 'react';
-import { AuthProvider } from '@/components/auth/AuthProvider';
 import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
 import { Toast } from '@/components/ui/Toast';
@@ -44,14 +43,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: COMFORT_SCRIPT }} />
       </head>
       <body>
-        <AuthProvider>
-          <Header />
-          <StageCanvas />
-          {/* The page changes; the figure on the stage stays where it is and moves to its next pose. */}
-          <ViewTransition default="page">{children}</ViewTransition>
-          <Footer />
-          <Toast />
-        </AuthProvider>
+        <Header />
+        <StageCanvas />
+        {/* The page changes; the figure on the stage stays where it is and moves to its next pose. */}
+        <ViewTransition default="page">{children}</ViewTransition>
+        <Footer />
+        <Toast />
       </body>
     </html>
   );

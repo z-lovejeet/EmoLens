@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useComfort } from '@/lib/store/comfortStore';
-import { Account } from './Account';
 import { Comfort, useComfortSheet } from './Comfort';
 import { ComfortIcon, HomeIcon, TouchIcon, WordsIcon } from './icons';
 import { Mark } from './Mark';
@@ -73,7 +72,6 @@ export function Header() {
           <ComfortIcon />
           <span>Comfort</span>
         </button>
-        <Account />
       </header>
 
       <nav className={styles.bar} data-away={focused} aria-label="Main">

@@ -58,10 +58,6 @@ export const EmotionGraphState = Annotation.Root({
     reducer: (_, y) => y,
     default: () => null,
   }),
-  userId: Annotation<string | null>({
-    reducer: (_, y) => y,
-    default: () => null,
-  }),
   threadId: Annotation<string>,
 
   // Dictionary Context

@@ -7,7 +7,6 @@ interface CheckinRequest {
   bodyData: BodyZoneInput[];
   context?: string;
   threadId?: string;
-  userId?: string;
   dictionary?: DictionaryEntry[];
 }
 
@@ -40,7 +39,6 @@ export async function POST(request: Request) {
       {
         bodyData: body.bodyData,
         context: body.context ?? null,
-        userId: body.userId ?? null,
         threadId,
         userDictionary: body.dictionary ?? [],
       },

@@ -18,7 +18,7 @@
   <a href="#-ai-architecture"><img src="https://img.shields.io/badge/Gemini_3.6_Flash-4285F4?style=for-the-badge&logo=google&logoColor=white" alt="Gemini 3.6 Flash" /></a>
   <a href="#-ai-architecture"><img src="https://img.shields.io/badge/LangGraph_JS-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white" alt="LangGraph JS" /></a>
   <a href="#-3d-body-mapping"><img src="https://img.shields.io/badge/Three.js-1B2CB8?style=for-the-badge&logo=three.js&logoColor=white" alt="Three.js" /></a>
-  <a href="#-data--privacy"><img src="https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" /></a>
+  <a href="#-data--privacy"><img src="https://img.shields.io/badge/Saved_words-On_device-10163F?style=for-the-badge" alt="Saved words stay on the device" /></a>
 </p>
 
 <p align="center">
@@ -128,10 +128,8 @@ EmoLens follows a clinically-informed, four-step flow that translates physical s
 - Strategies include: sensory regulation, cognitive techniques, social scripting, and physical grounding
 
 ### Privacy-First Architecture
-- **"Try First, Save Later"** — fully functional without any account or sign-up
-- All data stored locally in IndexedDB by default
-- Optional Google OAuth via Supabase for cloud sync across devices
-- Supabase Row-Level Security ensures users can only access their own data
+- **No accounts** — nothing to sign up for or sign in to
+- Saved words and cards live in the browser's own database, with no copy on a server
 - Zero PII required at any point
 
 ---
@@ -163,12 +161,10 @@ EmoLens follows a clinically-informed, four-step flow that translates physical s
 | **Groq Llama 3.3 70B** | Parallel/fallback LLM for coping and card generation |
 | **Zod** | Runtime schema validation for AI outputs |
 
-### Data & Auth
+### Data
 | Technology | Purpose |
 |:---|:---|
-| **Supabase** (PostgreSQL) | Cloud database with Row-Level Security |
-| **Supabase Auth** | Google OAuth with "Try First, Save Later" pattern |
-| **IndexedDB** (via `idb`) | Local-first browser storage |
+| **IndexedDB** (via `idb`) | Everything a person saves, kept in their own browser |
 | **Zustand v5** | Client-side state management |
 
 ### Design & UX
@@ -283,35 +279,21 @@ Colour groups sensations by kind (heat, cold, pressure, energy, pain, unease, fa
 
 ## Data & Privacy
 
-### Dual Persistence Architecture
+### What Stays on the Device
 
-```
-┌─────────────────────────────────┐
-│         User Action             │
-└──────────────┬──────────────────┘
-               │
-    ┌──────────▼──────────┐
-    │    IndexedDB        │ ← Always writes here first (instant, offline-capable)
-    │    (Local-first)    │
-    └──────────┬──────────┘
-               │
-    ┌──────────▼──────────┐
-    │    Supabase Cloud   │ ← Non-blocking push if authenticated
-    │    (PostgreSQL)     │
-    └─────────────────────┘
-```
+Everything a person saves is kept in their own browser, in an IndexedDB database called `emolens-local`:
 
-### Database Schema
-
-| Table | Purpose |
+| Store | What it holds |
 |:---|:---|
-| `profiles` | User profile with display name (auto-created on auth) |
-| `checkins` | Raw check-in data (zones, sensations, intensities, context) |
-| `emotion_dictionary` | Personal emotion-body pattern mappings (learning engine) |
-| `coping_log` | Effectiveness feedback on coping strategies |
-| `communication_cards` | Generated cards with emotion, helps, and validation |
+| `dictionary` | Saved words, with the body patterns and coping strategies for each |
+| `cards` | Saved communication cards |
+| `copingLog` | Which coping strategies helped |
 
-All tables protected by **Row-Level Security (RLS)** — users can only read/write their own data.
+There is no account and no backup. Clearing the browser deletes everything, and a new device starts empty.
+
+### What Leaves the Device
+
+A check-in sends the marked body areas, the sensations, the optional note and the saved words to EmoLens's server. The server passes the areas, sensations and saved words to the AI services (Gemini and Groq) and checks the note for signs of danger. EmoLens has no database on a server.
 
 ---
 
@@ -339,10 +321,7 @@ emolens/
 │   ├── logo.png                    # App logo
 │   └── figures/                    # The two 3D figures (generated)
 ├── scripts/
-│   ├── build-figures.mjs           # Sculpts the 3D figures
-│   └── migrate.mjs                 # Supabase migration runner
-├── supabase/
-│   └── migrations/                 # SQL schema & RLS policies
+│   └── build-figures.mjs           # Sculpts the 3D figures
 ├── src/
 │   ├── app/
 │   │   ├── page.tsx                # Landing page
@@ -350,30 +329,26 @@ emolens/
 │   │   ├── results/                # AI results & coping strategies
 │   │   ├── dictionary/             # Personal emotion dictionary
 │   │   ├── card/[id]/              # Shareable communication cards
-│   │   ├── auth/callback/          # Supabase OAuth callback
 │   │   └── api/
-│   │       ├── checkin/            # LangGraph AI pipeline
-│   │       ├── coping/             # Coping strategy generation
-│   │       └── dictionary/         # Dictionary CRUD
+│   │       └── checkin/            # LangGraph AI pipeline
 │   ├── components/
 │   │   ├── home/                   # Hero, scroll chapters, word wall
 │   │   ├── checkin/                # Body list, sensation panel, reading state
 │   │   ├── results/                # Suggestions, things that help, crisis screen
 │   │   ├── card/                   # Hold-up card, lanyard, saving and sharing
 │   │   ├── words/                  # My words (the dictionary)
-│   │   ├── shell/                  # Header, footer, comfort settings, account, logo
-│   │   ├── auth/                   # Auth provider
+│   │   ├── shell/                  # Header, footer, comfort settings, logo
 │   │   └── ui/                     # Buttons, sheet, ring artwork, strength control
 │   ├── stage/                      # The 3D stage: engine, shaders, sensation looks
 │   ├── lib/
 │   │   ├── ai/                     # LangGraph graph, nodes, LLM config
 │   │   ├── prompts/                # All AI system/user prompts
-│   │   ├── db/                     # IndexedDB + Supabase clients & sync
+│   │   ├── db/                     # On-device storage (IndexedDB)
 │   │   ├── store/                  # Zustand state stores
 │   │   └── utils/                  # Card pictures, ring fingerprints
 │   ├── constants/                  # Sensation vocabulary
 │   ├── hooks/                      # useWide
-│   └── types/                      # Database TypeScript types
+│   └── types/                      # TypeScript types for saved data
 └── package.json
 ```
 
@@ -385,7 +360,6 @@ emolens/
 
 - **Node.js** 18+
 - **npm** 9+
-- A [Supabase](https://supabase.com) project (free tier)
 - A [Google AI Studio](https://aistudio.google.com) API key (free tier)
 - A [Groq](https://console.groq.com) API key (free tier)
 
@@ -402,23 +376,12 @@ npm install
 Create a `.env.local` file in the project root:
 
 ```env
-# Supabase
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
-
 # AI Models
 GOOGLE_GENAI_API_KEY=your_gemini_api_key
 GROQ_API_KEY=your_groq_api_key
 ```
 
-### 3. Run Database Migrations
-
-```bash
-node scripts/migrate.mjs
-```
-
-### 4. Start Development Server
+### 3. Start Development Server
 
 ```bash
 npm run dev
@@ -426,7 +389,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) — EmoLens is ready.
 
-### 5. Deploy to Vercel
+### 4. Deploy to Vercel
 
 ```bash
 npm run build      # Verify build succeeds locally

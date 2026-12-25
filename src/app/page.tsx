@@ -179,11 +179,11 @@ export default function Home() {
         <ul className={styles.facts}>
           <li>
             <h3>Your words stay with you</h3>
-            <p>Saved words and cards live in this browser. If you choose to sign in, your account keeps a copy of your words too.</p>
+            <p>Saved words and cards live in this browser. There&rsquo;s no account and no backup, so clearing it deletes them.</p>
           </li>
           <li>
             <h3>An AI reads the map</h3>
-            <p>The places and sensations you pick go to an AI service so it can suggest words. Your name is never part of it.</p>
+            <p>The places and sensations you pick go to an AI service, with the words you&rsquo;ve saved, so it can suggest ones that fit. Your name is never part of it.</p>
           </li>
           <li>
             <h3>It can&rsquo;t diagnose you</h3>
