@@ -1,34 +1,18 @@
+import { CRISIS_MESSAGE, mentionsCrisis } from '../crisis';
 import type { BodyZoneInput } from '../state';
-
-const CRISIS_KEYWORDS = [
-  'hurt myself', 'self-harm', "don't want to live",
-  'end it', 'kill myself', 'suicide', 'cutting',
-  'want to die', 'no point', 'better off dead',
-];
-
-const CRISIS_MESSAGE = `Your body is telling you something really important right now, and I want to make sure you get the right support.
-
-If you're in crisis or thinking about hurting yourself, please reach out:
-
-988 Suicide & Crisis Lifeline — Call or text 988 (available 24/7)
-Crisis Text Line — Text HOME to 741741
-
-You deserve support right now. These are free, confidential, and available any time.`;
 
 /**
  * Deterministic crisis detection — no LLM needed.
- * Checks context text for crisis keywords and body data for extreme distress patterns.
+ * Checks everything the person typed for crisis phrases, and body data for extreme distress patterns.
  */
 function detectCrisis(
   bodyData: BodyZoneInput[],
   context: string | null
 ): boolean {
-  // Check context for crisis keywords
-  if (context) {
-    const lower = context.toLowerCase();
-    if (CRISIS_KEYWORDS.some((kw) => lower.includes(kw))) {
-      return true;
-    }
+  // A sensation can be the person's own word too, so check those with the note
+  const sensationWords = bodyData.flatMap((zone) => zone.sensations.map((s) => s.type));
+  if ([context, ...sensationWords].some((typed) => mentionsCrisis(typed))) {
+    return true;
   }
 
   // High-intensity distress pattern:
